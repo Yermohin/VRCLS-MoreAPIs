@@ -1,6 +1,6 @@
 # VRCLS-MoreAPIs
 
-基于 [VoiceLinkVR/VRCLS](https://github.com/VoiceLinkVR/VRCLS) 的非官方 API 增强版。你可以用一家服务商识别语音，再用另一家翻译。两边分别填写 API Key、模型名称和接口地址。
+基于 [VoiceLinkVR/VRCLS](https://github.com/VoiceLinkVR/VRCLS) 的非官方 API 增强版。你可以用一家服务商识别语音，再用另一家翻译。识别、翻译与语音合成可以分别填写 API Key、模型名称和接口地址。
 
 ## 配置语音识别
 
@@ -21,7 +21,16 @@
 2. 翻译服务选 OpenAI，填写翻译专用密钥、模型名和兼容 Chat Completions 的地址。可用 Extra Body 添加服务商参数。翻译模型也保留了对 `qwen-mt-*` 的适配。
 3. 如需只监听 VRChat，选择应用音频并指定 VRChat 进程。修改识别配置后重新开启监听。识别接口报错会暂停对应通道，修正配置后可手动重启。
 
-此分支使用独立配置目录 `%APPDATA%\VRCLS-MoreAPIs`，首次启动需重新填写密钥。识别和 OpenAI 兼容翻译密钥使用当前 Windows 用户的 DPAPI 加密保存。请勿公开配置文件或日志。
+此分支使用独立配置目录 `%APPDATA%\VRCLS-MoreAPIs`，首次启动需重新填写密钥。识别、OpenAI 兼容翻译和自定义语音合成密钥使用当前 Windows 用户的 DPAPI 加密保存。请勿公开配置文件或日志。
+
+## 配置语音合成（TTS）
+
+1. 在「设置 → TTS」顶部填写百炼密钥、模型名称和 HTTPS 地址。北京地域示例为 `qwen-audio-3.1-tts-flash` 和 `https://dashscope.aliyuncs.com/api/v1`。自定义地址需要支持[百炼 Qwen Audio 合成协议](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-http-api)。
+2. 在「引擎与音色」选择「自定义 API（使用上方配置）」。默认音色是日语男声 Nagi，也可填写同地域、同模型的已授权音色 ID。仅填写 API 配置不会切换引擎。
+3. 选择播报输出设备，先试听再启用 TTS。麦克风和打字共用麦克风播报路线。若只想听自己的第一条译文，仅勾选麦克风路线的「译文1」，取消游戏监听路线的所有播报项。
+4. 程序按所选原文或译文的语言提示模型，接收完整音频后播放。「日语自然会话」可编辑或关闭，便于对比同一句话的语调。
+
+启用自定义 API 后，所选文本和音色 ID 会发送至配置的服务，可能产生费用。请只使用可信地址。
 
 ## 开发与测试
 

@@ -579,6 +579,12 @@ namespace VRCLS.UI.ViewModels
             nameof(EnableTts),
             nameof(TtsMode),
             nameof(TtsEngine),
+            nameof(FlashApiKey),
+            nameof(FlashBaseUrl),
+            nameof(FlashModel),
+            nameof(FlashVoice),
+            nameof(FlashJapaneseConversation),
+            nameof(FlashJapaneseInstruction),
             nameof(TtsProvider),
             nameof(TtsOutputName),
             nameof(DesktopTtsOutputName),
@@ -5753,6 +5759,52 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             }
         }
 
+        public string FlashApiKey
+        {
+            get => _config.FlashApiKey;
+            set { if (value != _config.FlashApiKey) { _config.FlashApiKey = value; OnPropertyChanged(nameof(FlashApiKey)); } }
+        }
+
+        public string FlashModel
+        {
+            get => _config.FlashModel;
+            set { if (value != _config.FlashModel) { _config.FlashModel = value; OnPropertyChanged(nameof(FlashModel)); } }
+        }
+
+        public string FlashBaseUrl
+        {
+            get => _config.FlashBaseUrl;
+            set { if (value != _config.FlashBaseUrl) { _config.FlashBaseUrl = value; OnPropertyChanged(nameof(FlashBaseUrl)); } }
+        }
+
+        public bool FlashJapaneseConversation
+        {
+            get => _config.FlashJapaneseConversation;
+            set
+            {
+                if (value == _config.FlashJapaneseConversation) return;
+                _config.FlashJapaneseConversation = value;
+                OnPropertyChanged(nameof(FlashJapaneseConversation));
+            }
+        }
+
+        public string FlashJapaneseInstruction
+        {
+            get => _config.FlashJapaneseInstruction;
+            set
+            {
+                if (value == _config.FlashJapaneseInstruction) return;
+                _config.FlashJapaneseInstruction = value;
+                OnPropertyChanged(nameof(FlashJapaneseInstruction));
+            }
+        }
+
+        public string FlashVoice
+        {
+            get => _config.FlashVoice;
+            set { if (value != _config.FlashVoice) { _config.FlashVoice = value; OnPropertyChanged(nameof(FlashVoice)); } }
+        }
+
         public int TtsEngine
         {
             get => _ttsEngine;
@@ -5762,6 +5814,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 {
                     _config.TtsEngine = value;
                     OnPropertyChanged(nameof(IsServerTtsEngine));
+                    OnPropertyChanged(nameof(IsFlashTtsEngine));
                     OnPropertyChanged(nameof(UseQwenTtsVoiceClone));
                     OnPropertyChanged(nameof(UseMossTtsVoiceClone));
                     OnPropertyChanged(nameof(UseOmniVoiceTtsVoiceClone));
@@ -5788,7 +5841,8 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             }
         }
 
-        public bool IsServerTtsEngine => TtsEngine == 0;
+        public bool IsServerTtsEngine => TtsEngine == (int)TtsEngineMode.Server;
+        public bool IsFlashTtsEngine => TtsEngine == (int)TtsEngineMode.FlashApi;
 
         public bool HasServerTtsProviderOptions => ServerTtsProviderOptions.Count > 0;
 
@@ -7375,6 +7429,13 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
 
         private string ResolveTtsLanguageFromVoice(string? voiceName)
         {
+            if (IsFlashTtsEngine)
+            {
+                if (!string.IsNullOrWhiteSpace(TtsTestText) && TtsTestText.Trim() != LegacyDefaultTtsTestText)
+                    return "auto";
+                var target = GetLanguageGroupKey(_config.ResolvePrimaryTargetLanguage("Mic"));
+                return _ttsSampleTextByLanguage.ContainsKey(target) ? target : "ja";
+            }
             if (!string.IsNullOrWhiteSpace(voiceName) && !IsOmniVoiceTtsProvider)
             {
                 if (IsQwenTtsProvider && TryResolveQwenVoiceLanguage(voiceName, out var qwenLanguage))

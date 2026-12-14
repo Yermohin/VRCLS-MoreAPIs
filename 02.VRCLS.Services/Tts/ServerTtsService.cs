@@ -37,6 +37,7 @@ namespace VRCLS.Services.Tts
         private IDisposable? _streamingBuffer;
         private readonly object _lock = new();
         private CancellationTokenSource? _playbackCts;
+        private CancellationTokenSource? _flashRequest;
         private readonly SemaphoreSlim _speakGate = new(1, 1);
         private readonly SemaphoreSlim _engineCatalogGate = new(1, 1);
         private TtsEngineCatalog? _engineCatalogCache;
@@ -149,6 +150,29 @@ namespace VRCLS.Services.Tts
                     text.Length,
                     language,
                     ResolveOutputDeviceName(outputDeviceName));
+
+                if (_config.TtsEngineModeValue == TtsEngineMode.FlashApi)
+                {
+                    using var pending = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+                    lock (_lock) { _flashRequest = pending; IsSpeaking = true; }
+                    try
+                    {
+                        var wav = await new FlashTtsClient(_httpClient)
+                            .SynthesizeAsync(_config, text, language, pending.Token).ConfigureAwait(false);
+                        using var audio = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(wav) };
+                        audio.Content.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+                        await PlayAudioStreamAsync(audio, outputDeviceName, pending.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        lock (_lock)
+                        {
+                            if (_flashRequest != null) throw new TimeoutException("百炼语音合成超时。");
+                        }
+                    }
+                    finally { lock (_lock) { _flashRequest = null; } }
+                    return;
+                }
 
                 var provider = AppConfig.NormalizeTtsProvider(_config.TtsProvider);
 
@@ -1647,7 +1671,7 @@ namespace VRCLS.Services.Tts
             };
         }
 
-        private async Task PlayAudioStreamAsync(HttpResponseMessage response, string? outputDeviceName)
+        private async Task PlayAudioStreamAsync(HttpResponseMessage response, string? outputDeviceName, CancellationToken? flashToken = null)
         {
             var stream = await response.Content.ReadAsStreamAsync();
 
@@ -1674,6 +1698,8 @@ namespace VRCLS.Services.Tts
 
             lock (_lock)
             {
+                flashToken?.ThrowIfCancellationRequested();
+                if (flashToken.HasValue) _flashRequest = null;
                 CleanupPlaybackResourcesUnsafe();
                 _playbackCts?.Cancel();
                 _playbackCts?.Dispose();
@@ -1692,7 +1718,10 @@ namespace VRCLS.Services.Tts
                 }
 
                 waveOut.PlaybackStopped += (_, __) => tcs.TrySetResult(true);
-                waveOut.Init(_audioReader);
+                if (flashToken.HasValue)
+                    waveOut.Init(new VolumeSampleProvider(_audioReader.ToSampleProvider()) { Volume = (float)ResolveTtsVolume() });
+                else
+                    waveOut.Init(_audioReader);
                 _waveOut = waveOut;
 
                 IsSpeaking = true;
@@ -2869,6 +2898,8 @@ namespace VRCLS.Services.Tts
             {
                 try
                 {
+                    _flashRequest?.Cancel();
+                    _flashRequest = null;
                     _playbackVersion++;
                     _playbackCts?.Cancel();
                     _playbackCts?.Dispose();

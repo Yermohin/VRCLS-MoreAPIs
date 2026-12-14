@@ -12,7 +12,8 @@ namespace VRCLS.Core.Models
     public enum TtsEngineMode
     {
         Server = 0,
-        System = 1
+        System = 1,
+        FlashApi = 2
     }
 
     public enum TtsInterruptPolicy

@@ -16,6 +16,36 @@
                        TextWrapping="Wrap"/>
 
             <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="语音合成 API 配置" Style="{StaticResource SettingsSectionTitleTextStyle}"/>
+                    <TextBlock Text="在下方「引擎与音色」选择「自定义 API」后生效。支持百炼 Qwen Audio 协议，整句合成后播放，按量计费。"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
+                    <PasswordBox x:Name="FlashKeyBox" Margin="0,14,0,0" Loaded="OnFlashKeyLoaded" LostFocus="OnFlashKeyLostFocus"
+                                 Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
+                                 materialDesign:TextFieldAssist.HasOutlinedTextField="True" materialDesign:HintAssist.Hint="API 密钥"/>
+                    <TextBox Margin="0,14,0,0" Text="{Binding FlashModel, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Model Name（模型名称）"/>
+                    <TextBox Margin="0,14,0,0" Text="{Binding FlashBaseUrl, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Base URL（HTTPS）"/>
+                    <DockPanel Margin="0,14,0,0">
+                        <Button DockPanel.Dock="Right" Content="导入音色列表" Click="OnImportFlashVoices" Margin="10,0,0,0"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"/>
+                        <ComboBox x:Name="FlashVoices" IsEditable="True" IsTextSearchEnabled="False"
+                                  Text="{Binding FlashVoice, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}" materialDesign:HintAssist.Hint="音色 ID"/>
+                    </DockPanel>
+                    <TextBlock Text="默认日语男声 Nagi。可粘贴同地域 Flash 音色 ID，或导入测试工具的 voices-3.1-flash.json 后选择。"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
+                    <CheckBox Margin="0,16,0,6" Content="日语自然会话" IsChecked="{Binding FlashJapaneseConversation}"/>
+                    <TextBox Margin="0,8,0,0" Text="{Binding FlashJapaneseInstruction, UpdateSourceTrigger=LostFocus}"
+                             TextWrapping="Wrap" AcceptsReturn="True" MinLines="2" MaxLines="5" VerticalScrollBarVisibility="Auto"
+                             IsEnabled="{Binding FlashJapaneseConversation}" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="日语说话方式（不朗读指令）"/>
+                    <TextBlock Text="仅用于日语。下方试听可输入含假名的句子，关闭后可对比原始语调。"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
+                </StackPanel>
+            </materialDesign:Card>
+            <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
                 <DockPanel>
                     <ToggleButton DockPanel.Dock="Right"
                                   IsChecked="{Binding EnableTts}"
@@ -33,7 +63,7 @@
                 <StackPanel>
                     <TextBlock Text="引擎与音色"
                                Style="{StaticResource SettingsSectionTitleTextStyle}"/>
-                    <TextBlock Text="选择引擎、扬声器设备、音色、语速和播报策略。"
+                    <TextBlock Text="麦克风与打字共用麦克风路线。只需朗读第一种译文时，请仅勾选「译文1」。"
                                Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
 
                     <ComboBox Margin="0,18,0,0"
@@ -42,8 +72,13 @@
                               materialDesign:HintAssist.Hint="引擎类型">
                         <ComboBoxItem Content="服务器 TTS"/>
                         <ComboBoxItem Content="本地系统 TTS"/>
+                        <ComboBoxItem Content="自定义 API（使用上方配置）"/>
                     </ComboBox>
-
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding IsFlashTtsEngine, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Run Text="当前模型  "/><Run Text="{Binding FlashModel, Mode=OneWay}" FontWeight="SemiBold"/>
+                        <LineBreak/><Run Text="朗读语言跟随所选原文或译文，语言未知时由模型判断。"/>
+                    </TextBlock>
                     <ComboBox Margin="0,14,0,0"
                               ItemsSource="{Binding ServerTtsProviderOptions}"
                               SelectedValue="{Binding TtsProvider}"

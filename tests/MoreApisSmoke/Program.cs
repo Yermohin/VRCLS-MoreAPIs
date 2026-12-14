@@ -3,6 +3,8 @@ using System.Text.Json.Nodes;
 using VRCLS.Core.Models;
 using VRCLS.Services.Recognition;
 
+await FlashSmoke.RunAsync();
+
 foreach (var protocol in new[] { AsrProtocol.Transcriptions, AsrProtocol.AudioChat, AsrProtocol.DashScopeFile })
 foreach (var channel in new[] { "Mic", "Desktop" })
 {

@@ -16,6 +16,48 @@ namespace VRCLS.UI.Views.SettingsTabs
             InitializeComponent();
         }
 
+        private void OnFlashKeyLoaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm) FlashKeyBox.Password = vm.FlashApiKey;
+        }
+
+        private void OnFlashKeyLostFocus(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm) vm.FlashApiKey = FlashKeyBox.Password.Trim();
+        }
+
+        private void OnImportFlashVoices(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is not SettingsViewModel vm) return;
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Flash 音色列表|*.json" };
+            if (dialog.ShowDialog() != true) return;
+            try
+            {
+                var map = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string[]>>(
+                    System.IO.File.ReadAllText(dialog.FileName, System.Text.Encoding.UTF8));
+                var url = vm.FlashBaseUrl.Trim().TrimEnd('/');
+                const string path = "/services/audio/tts/SpeechSynthesizer";
+                if (url.EndsWith(path, StringComparison.Ordinal)) url = url[..^path.Length];
+                if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.AbsolutePath == "/") url += "/api/v1";
+                var ids = new List<string>();
+                if (map != null && map.TryGetValue(url + "/services/", out var values) && values != null)
+                    foreach (var id in values)
+                        if (id != null && id.StartsWith(vm.FlashModel.Trim() + "-", StringComparison.Ordinal))
+                            ids.Add(id);
+                if (ids.Count == 0) throw new System.IO.InvalidDataException();
+                ids.Add(VRCLS.Services.Tts.FlashTtsClient.Nagi);
+                FlashVoices.ItemsSource = ids;
+                vm.FlashVoice = ids[0];
+                FlashVoices.Text = ids[0];
+                FlashVoices.IsDropDownOpen = true;
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or System.Text.Json.JsonException
+                                       or UnauthorizedAccessException or System.IO.InvalidDataException)
+            {
+                MessageBox.Show("未读取到匹配的音色，请核对文件、模型和 Base URL。", "导入音色");
+            }
+        }
+
         private void OnOpenEdgeTtsVoicePicker(object sender, RoutedEventArgs e)
         {
             if (DataContext is not SettingsViewModel vm)

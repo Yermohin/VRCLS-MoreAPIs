@@ -490,7 +490,15 @@ namespace VRCLS.Core.Models
         [JsonPropertyName("TTSToggle")]
         public int TtsToggle { get; set; } = 0;
 
-        // 0 = server (remote); 1 = system (local System.Speech)
+        [JsonConverter(typeof(ApiKeyConverter))]
+        public string FlashApiKey { get; set; } = "";
+        public string FlashModel { get; set; } = "qwen-audio-3.1-tts-flash";
+        public string FlashBaseUrl { get; set; } = "https://dashscope.aliyuncs.com/api/v1";
+        public bool FlashJapaneseConversation { get; set; } = true;
+        public string FlashJapaneseInstruction { get; set; } = "请用标准日语，像和熟悉的朋友聊天一样轻松自然。按东京方言的词汇高低重音和语义分组连贯地说，助词轻读，句末自然收尾。疑问句根据语境轻微上扬，避免逐字朗读和机械停顿。";
+        public string FlashVoice { get; set; } = "qwen-audio-3.1-tts-flash-nagi_ja";
+
+        // 0 = server, 1 = system, 2 = direct DashScope API.
         // Keep default as server for backwards compatibility with existing configs.
         [JsonPropertyName("TTSEngine")]
         public int TtsEngine { get; set; } = 0;
