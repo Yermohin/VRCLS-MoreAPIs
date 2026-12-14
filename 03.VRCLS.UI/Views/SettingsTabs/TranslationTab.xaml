@@ -154,6 +154,9 @@
                                   ToolTip="{Binding SelectedItem.DisplayName, RelativeSource={RelativeSource Self}}"
                                   Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
                     </Grid>
+                    <TextBlock Margin="88,0,0,14" Opacity="0.78" TextWrapping="Wrap"
+                               Visibility="{Binding ShowAsrApi, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Text="{Binding MicAsrHint}"/>
 
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
@@ -270,6 +273,9 @@
                                   ToolTip="{Binding SelectedItem.DisplayName, RelativeSource={RelativeSource Self}}"
                                   Style="{StaticResource MaterialDesignOutlinedComboBox}"/>
                     </Grid>
+                    <TextBlock Margin="88,0,0,14" Opacity="0.78" TextWrapping="Wrap"
+                               Visibility="{Binding ShowAsrApi, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Text="{Binding DesktopAsrHint}"/>
 
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>

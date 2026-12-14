@@ -54,7 +54,7 @@ namespace VRCLS.Services.Audio
 
             try
             {
-                var useVad = !IsMicStreamingLocalMode(source);
+                var useVad = _config.UsesAsrApi(source) ? _config.RecognitionProtocol != AsrProtocol.DashScopeRealtime : !IsMicStreamingLocalMode(source);
                 var vadRoute = _config.ResolveVadRoute(source);
 
                 string? vadPath = null;
@@ -150,6 +150,8 @@ namespace VRCLS.Services.Audio
 
         private IRecognitionService CreateRecognitionService(string source, bool useVad)
         {
+            if (_config.UsesAsrApi(source))
+                return useVad ? new FileRecognitionService(source, _config) : new DashScopeRealtimeService(source, _config);
             var mode = _config.RecognitionBackendModeValue;
             _logger.Debug("Recognition service mode: {Mode}", mode);
 

@@ -14,6 +14,7 @@ namespace VRCLS.Core.Models
         TtsAuthExpired,
         TtsClientUpgradeRequired,
         TtsHttpError,
-        TtsFailed
+        TtsFailed,
+        RecognitionApiFailed
     }
 }

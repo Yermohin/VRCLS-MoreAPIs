@@ -609,6 +609,10 @@ namespace VRCLS.UI.ViewModels
             nameof(DesktopTtsSpeakMask),
             nameof(LocalizedSpeech),
             nameof(LocalizedCapture),
+            nameof(AsrApiKey),
+            nameof(AsrProtocolIndex),
+            nameof(AsrModel),
+            nameof(AsrBaseUrl),
             nameof(OpenAiApiKey),
             nameof(OpenAiBaseUrl),
             nameof(OpenAiModel),
@@ -1800,6 +1804,8 @@ namespace VRCLS.UI.ViewModels
             try
             {
                 ChineseAsrEngines.Clear();
+                if (ShowAsrApi)
+                    ChineseAsrEngines.Add(new LanguageOption(AppConfig.CustomApiEngine, "使用语音识别API配置"));
                 ChineseAsrEngines.Add(new LanguageOption(
                     "firered",
                     "FireRedASR2S（中英+方言，中文精度更高）"));
@@ -4795,6 +4801,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 if (SetField(ref _micSourceLanguage, normalized))
                 {
                     _config.MicSourceLanguage = normalized;
+                    OnPropertyChanged(nameof(MicAsrHint));
                     OnPropertyChanged(nameof(ShowMicChineseAsrEngine));
                     MarkTranslationConfigChanged();
                 }
@@ -4815,10 +4822,22 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 if (SetField(ref _desktopSourceLanguage, normalized))
                 {
                     _config.DesktopSourceLanguage = normalized;
+                    OnPropertyChanged(nameof(DesktopAsrHint));
                     OnPropertyChanged(nameof(ShowDesktopChineseAsrEngine));
                     MarkTranslationConfigChanged();
                 }
             }
+        }
+
+        public string MicAsrHint => AsrHint("Mic");
+        public string DesktopAsrHint => AsrHint("Desktop");
+        private string AsrHint(string channel)
+        {
+            if (!_config.UsesAsrApi(channel))
+                return channel == "Mic" && UseLocalRecognition ? "当前使用本地识别。" : "当前使用 VRCLS 服务端识别，需登录或具备试用权限。";
+            var code = _config.ResolveSourceLanguage(channel);
+            var label = code == "auto" ? "自动识别" : SourceLanguages.FirstOrDefault(x => x.Code == code)?.DisplayName ?? code;
+            return $"使用语音识别API配置 · {_config.AsrModel} · {label}";
         }
 
         public bool ShowMicChineseAsrEngine => !UseLocalRecognition && AppConfig.IsChineseRecognitionLanguage(MicSourceLanguage);
@@ -4839,6 +4858,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 if (SetField(ref _micChineseAsrEngine, normalized))
                 {
                     _config.MicChineseAsrEngine = normalized;
+                    OnPropertyChanged(nameof(MicAsrHint));
                     MarkTranslationConfigChanged();
                 }
             }
@@ -4858,6 +4878,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 if (SetField(ref _desktopChineseAsrEngine, normalized))
                 {
                     _config.DesktopChineseAsrEngine = normalized;
+                    OnPropertyChanged(nameof(DesktopAsrHint));
                     MarkTranslationConfigChanged();
                 }
             }
@@ -7447,6 +7468,41 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             }
         }
 
+        public bool ShowAsrApi => true;
+        public int AsrProtocolIndex
+        {
+            get => (int)_config.RecognitionProtocol;
+            set
+            {
+                if (!Enum.IsDefined(typeof(AsrProtocol), value) || value == AsrProtocolIndex) return;
+                _config.RecognitionProtocol = (AsrProtocol)value;
+                OnPropertyChanged(nameof(AsrProtocolIndex));
+            }
+        }
+        public string AsrApiKey
+        {
+            get => _config.AsrApiKey;
+            set { if (_config.AsrApiKey != value) { _config.AsrApiKey = value; OnPropertyChanged(nameof(AsrApiKey)); } }
+        }
+        public string AsrModel
+        {
+            get => _config.AsrModel;
+            set
+            {
+                var model = (value ?? "").Trim();
+                if (model == _config.AsrModel) return;
+                _config.AsrModel = model;
+                OnPropertyChanged(nameof(AsrModel));
+                OnPropertyChanged(nameof(MicAsrHint));
+                OnPropertyChanged(nameof(DesktopAsrHint));
+            }
+        }
+        public string AsrBaseUrl
+        {
+            get => _config.AsrBaseUrl;
+            set { if (_config.AsrBaseUrl != value) { _config.AsrBaseUrl = value; OnPropertyChanged(nameof(AsrBaseUrl)); } }
+        }
+
         public string OpenAiApiKey
         {
             get => _openAiApiKey;
@@ -8301,6 +8357,17 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                     MicSourceLanguages,
                     UseLocalRecognition ? BuildLocalRecognitionMicLanguageOptions() : options);
                 ReplaceLanguageOptions(SourceLanguages, options);
+                if (ShowAsrApi)
+                {
+                    void AddAutomatic(ObservableCollection<LanguageOption> list)
+                    {
+                        foreach (var existing in list.Where(item => item.Code == "auto").ToList())
+                            list.Remove(existing);
+                        list.Insert(0, new LanguageOption("auto", "自动识别", list.FirstOrDefault()?.GroupName ?? ""));
+                    }
+                    AddAutomatic(SourceLanguages);
+                    if (!UseLocalRecognition) AddAutomatic(MicSourceLanguages);
+                }
             }
             finally
             {
@@ -8856,7 +8923,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             {
                 CurrentSessionLogPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "VRCLS",
+                    VRCLS.Core.Helpers.AppConfigStorage.Profile,
                     "logs",
                     $"vrcls-{DateTime.Now:yyyyMMdd}.log");
 
@@ -9004,6 +9071,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
         private static string NormalizeRecognitionSourceLanguage(string value, string defaultLanguage)
         {
             var normalized = NormalizeLanguageCode(value).Trim().ToLowerInvariant();
+            if (normalized == "auto") return "auto";
             return string.IsNullOrWhiteSpace(normalized) || normalized == "auto"
                 ? defaultLanguage
                 : normalized;

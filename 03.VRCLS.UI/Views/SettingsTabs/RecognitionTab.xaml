@@ -15,6 +15,34 @@
                        Opacity="0.68"
                        TextWrapping="Wrap"/>
 
+            <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}"
+                                 Visibility="{Binding ShowAsrApi, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="语音识别 API 配置" Style="{StaticResource SettingsSectionTitleTextStyle}"/>
+                    <TextBlock Text="支持普通识别与实时识别。普通模式按语句分段识别，实时模式边说边识别。请根据模型要求配置对应的接口地址。"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
+                    <ComboBox Margin="0,18,0,0" SelectedIndex="{Binding AsrProtocolIndex, Mode=TwoWay}"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="识别接口格式">
+                        <ComboBoxItem Content="普通识别 · OpenAI 兼容 Audio Transcriptions"/>
+                        <ComboBoxItem Content="普通识别 · Chat Completions 音频输入"/>
+                        <ComboBoxItem Content="普通识别 · DashScope ASR"/>
+                        <ComboBoxItem Content="实时识别 · DashScope Realtime（WSS）"/>
+                    </ComboBox>
+                    <PasswordBox x:Name="AsrApiKeyBox" Margin="0,18,0,0"
+                                 Loaded="OnAsrKeyLoaded" LostFocus="OnAsrKeyLostFocus"
+                                 Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
+                                 materialDesign:TextFieldAssist.HasOutlinedTextField="True"
+                                 materialDesign:HintAssist.Hint="API 密钥"/>
+                    <TextBox Margin="0,14,0,0" Text="{Binding AsrModel, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Model Name（模型名称）"/>
+                    <TextBox Margin="0,14,0,0" Text="{Binding AsrBaseUrl, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Base URL（https:// 或 wss://）"/>
+                </StackPanel>
+            </materialDesign:Card>
+
             <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,18">

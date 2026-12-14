@@ -1,3 +1,42 @@
+# VRCLS-MoreAPIs
+
+基于 [VoiceLinkVR/VRCLS](https://github.com/VoiceLinkVR/VRCLS) 的非官方 API 增强版。你可以用一家服务商识别语音，再用另一家翻译。两边分别填写 API Key、模型名称和接口地址。
+
+## 配置语音识别
+
+在「设置 → 语音识别」中选择接口格式。请按服务商文档选择，模型名称不会自动切换接口或改写地址。
+
+| 接口格式 | 填写的地址 | 适用服务 |
+| --- | --- | --- |
+| 普通识别 · Audio Transcriptions | `https://<主机>/v1` 或完整的 `/audio/transcriptions` 地址 | 接收 multipart WAV 并返回 JSON 文本字段 `text` 的[兼容服务](https://developers.openai.com/api/docs/guides/speech-to-text) |
+| 普通识别 · Chat Completions 音频输入 | HTTPS API 根地址或完整的 `/chat/completions` 地址 | 接收 `input_audio` 中的 Base64 WAV，按提示词转写并返回文本的多模态模型 |
+| 普通识别 · DashScope ASR | 如 `https://dashscope.aliyuncs.com/compatible-mode/v1` | 使用音频 Data URI 和 `asr_options` 的接口 |
+| 实时识别 · DashScope Realtime | 如 `wss://dashscope.aliyuncs.com/api-ws/v1/realtime` | 兼容该协议的 16 kHz PCM 流式接口，其他 WebSocket 协议需要单独适配 |
+
+普通识别通过本机语音活动检测分句，需要 `pre-models/silero_vad.onnx`。实际转写由所选服务完成。实时识别在监听期间持续发送音频。请仅使用可信服务，并在录制或上传他人语音前获得同意。
+
+## 配置翻译和监听
+
+1. 在「设置 → 翻译」中分别选择麦克风和监听音频的源语言及翻译目标。中文模型选「使用语音识别API配置」。选「自动识别」时由模型判断语言。实际语种支持取决于模型。
+2. 翻译服务选 OpenAI，填写翻译专用密钥、模型名和兼容 Chat Completions 的地址。可用 Extra Body 添加服务商参数。翻译模型也保留了对 `qwen-mt-*` 的适配。
+3. 如需只监听 VRChat，选择应用音频并指定 VRChat 进程。修改识别配置后重新开启监听。识别接口报错会暂停对应通道，修正配置后可手动重启。
+
+此分支使用独立配置目录 `%APPDATA%\VRCLS-MoreAPIs`，首次启动需重新填写密钥。识别和 OpenAI 兼容翻译密钥使用当前 Windows 用户的 DPAPI 加密保存。请勿公开配置文件或日志。
+
+## 开发与测试
+
+在 Windows 上安装 .NET 8 SDK，在仓库根目录执行以下命令。模拟测试不需要真实密钥，也不会调用云服务。
+
+```powershell
+git -c submodule.ref/openvr.url=https://github.com/ValveSoftware/openvr.git submodule update --init ref/openvr
+dotnet build 03.VRCLS.UI/03.VRCLS.UI.csproj -c Release
+dotnet run --project tests/MoreApisSmoke -c Release
+```
+
+以下保留上游项目说明。
+
+---
+
 # VRCLS - VRChat LinguaSync
 
 VRCLS 全称 **VRChat LinguaSync**。这是面向 VRChat 的实时语音识别、翻译、语音合成、OSC 与 SteamVR 同步工具，也是原 Python 版 VRCLS 的 C#/.NET 8 + WPF 重制版。

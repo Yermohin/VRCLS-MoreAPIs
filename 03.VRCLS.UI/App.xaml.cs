@@ -58,8 +58,8 @@ namespace VRCLS.UI
         private Task? _singleInstanceActivationTask;
         private bool _pendingMainWindowActivation;
 
-        private const string SingleInstanceMutexName = @"Global\VRCLS.Singleton";
-        private const string SingleInstancePipeName = "VRCLS.Singleton.Activation";
+        private const string SingleInstanceMutexName = @"Global\VRCLS.MoreAPIs.Singleton";
+        private const string SingleInstancePipeName = "VRCLS.MoreAPIs.Singleton.Activation";
         private const int SingleInstancePipeConnectTimeoutMilliseconds = 1200;
         private static bool _isDarkThemeApplied;
         private static bool _windowThemeHandlerRegistered;
@@ -120,6 +120,22 @@ namespace VRCLS.UI
                 Log.Information("运行环境: {Environment}", Environment.OSVersion);
 
                 _config = LoadConfig();
+                if (!_config.CustomAsrInitialized)
+                {
+                    _config.AutoStartMic = _config.AutoStartDesktop = false;
+                    _config.OscShutdown = true;
+                    _config.HasSeenQuickStartGuide = true;
+                    _config.AppAudioTargetProcessName = "VRChat";
+                    _config.AppAudioTargetProcessId = 0;
+                    _config.DesktopAudioSourceModeValue = DesktopAudioSourceMode.Application;
+                    _config.TranslateService = _config.TranslateServiceCap = "openai";
+                    _config.OpenAiConfig = new OpenAiConfig { BaseUrl = "", Model = "" };
+                    _config.SelectedOpenAiPreset = "";
+                    _config.MicChineseAsrEngine = _config.DesktopChineseAsrEngine = AppConfig.CustomApiEngine;
+                    _config.RecognitionMode = "remote";
+                    _config.AutoCheckUpdate = _config.AutoDownloadUpdate = false;
+                    _config.CustomAsrInitialized = true;
+                }
                 AppConfigStorage.LogCompressedConfigSnapshot(_config, "startup");
                 ValidateConfigOnStartup(_config);
                 ApplyUiLanguage(_config);
@@ -182,6 +198,7 @@ namespace VRCLS.UI
                         }
                     });
                 };
+                mainWindow.Title = "VRCLS-MoreAPIs";
                 mainWindow.Show();
                 Log.Information("主窗口已显示。");
                 if (_pendingMainWindowActivation)
@@ -258,7 +275,7 @@ namespace VRCLS.UI
         {
             return Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "VRCLS",
+                AppConfigStorage.Profile,
                 "logs");
         }
 
@@ -867,7 +884,7 @@ namespace VRCLS.UI
                     Log.Warning("Startup required models were not prepared. Application remains open with model-dependent features unavailable.");
                     await ShowMessageBoxAsync(
                         "启动所需模型未准备完成，语音识别功能可能无法正常使用。\n\n请检查网络连接，或前往“设置 > 更新”下载缺失模型。",
-                        "VRCLS",
+                        AppConfigStorage.Profile,
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning).ConfigureAwait(false);
                     return;
@@ -883,7 +900,7 @@ namespace VRCLS.UI
                 Log.Warning(ex, "Startup required model check failed.");
                 await ShowMessageBoxAsync(
                     "启动时检查必需模型失败，语音识别功能可能无法正常使用。\n\n请稍后在“设置 > 更新”中检查模型状态。",
-                    "VRCLS",
+                    AppConfigStorage.Profile,
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning).ConfigureAwait(false);
             }
@@ -1857,7 +1874,7 @@ namespace VRCLS.UI
         {
             return Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "VRCLS",
+                AppConfigStorage.Profile,
                 "config.json");
         }
         internal static void SaveConfigToDisk(AppConfig config)

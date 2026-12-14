@@ -20,11 +20,13 @@ namespace VRCLS.Core.Helpers
 
         private static readonly object SaveLock = new();
 
+        public const string Profile = "VRCLS-MoreAPIs";
+
         public static string GetConfigPath()
         {
             return Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "VRCLS",
+                Profile,
                 "config.json");
         }
 

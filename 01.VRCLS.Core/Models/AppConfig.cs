@@ -5,8 +5,26 @@ using System.Text.Json.Serialization;
 
 namespace VRCLS.Core.Models
 {
+    public enum AsrProtocol { Transcriptions, AudioChat, DashScopeFile, DashScopeRealtime }
+
     public class AppConfig
     {
+        [JsonConverter(typeof(ApiKeyConverter))]
+        public string AsrApiKey { get; set; } = "";
+        public AsrProtocol RecognitionProtocol { get; set; }
+        public string AsrModel { get; set; } = "";
+        public string AsrBaseUrl { get; set; } = "";
+        public const string CustomApiEngine = "asr-api";
+
+        public bool UsesAsrApi(string source)
+        {
+            if (!IsDesktopTranslationRoute(source) && RecognitionBackendModeValue == RecognitionBackendMode.Local) return false;
+            return !IsChineseRecognitionLanguage(ResolveSourceLanguage(source))
+                || ResolveChineseAsrEngine(source) == CustomApiEngine;
+        }
+
+        public bool CustomAsrInitialized { get; set; }
+
         public const string DefaultServiceBaseUrl = "https://www.voicelinkvr.top";
         public const string LegacyDefaultServiceBaseUrl = "https://whisper.boyqiu001.cn:7070";
         public const string DefaultApplicationAudioTargetProcessName = "VRChat";
@@ -1296,7 +1314,10 @@ namespace VRCLS.Core.Models
             }
 
             var isDesktopRoute = IsDesktopTranslationRoute(routeHint);
-            var preferred = NormalizeConfiguredRecognitionLanguage(isDesktopRoute ? DesktopSourceLanguage : MicSourceLanguage);
+            var configured = isDesktopRoute ? DesktopSourceLanguage : MicSourceLanguage;
+            if (string.Equals(configured, "auto", StringComparison.OrdinalIgnoreCase))
+                return NormalizeResolvedSourceLanguage("auto", isDesktopRoute);
+            var preferred = NormalizeConfiguredRecognitionLanguage(configured);
             if (!string.IsNullOrWhiteSpace(preferred))
             {
                 return NormalizeResolvedSourceLanguage(preferred, isDesktopRoute);
@@ -1451,6 +1472,7 @@ namespace VRCLS.Core.Models
             var normalized = (value ?? string.Empty).Trim().ToLowerInvariant();
             return normalized switch
             {
+                CustomApiEngine => CustomApiEngine,
                 "sensevoice" or "sensevoice-small" or "sensevoice_small" => "sensevoice",
                 "firered" or "fireredasr2s" or "firered-asr2s" or "firered_asr2s" => "firered",
                 _ => DefaultChineseAsrEngine
@@ -1600,7 +1622,7 @@ namespace VRCLS.Core.Models
 
     public class OpenAiConfig
     {
-        [JsonPropertyName("api_key")]
+        [JsonPropertyName("api_key"), JsonConverter(typeof(ApiKeyConverter))]
         public string ApiKey { get; set; } = string.Empty;
 
         [JsonPropertyName("base_url")]

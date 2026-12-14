@@ -14,6 +14,16 @@ namespace VRCLS.UI.Views.SettingsTabs
             InitializeComponent();
         }
 
+        private void OnAsrKeyLoaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm) AsrApiKeyBox.Password = vm.AsrApiKey;
+        }
+
+        private void OnAsrKeyLostFocus(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is SettingsViewModel vm) vm.AsrApiKey = AsrApiKeyBox.Password.Trim();
+        }
+
         private void OnOpenMicVadCalibration(object sender, RoutedEventArgs e)
         {
             OpenVadCalibrationWindow("Microphone", "Mic", vm => vm.MicVadMinSilenceDuration, (vm, value) => vm.MicVadMinSilenceDuration = value, vm => vm.MicVadThreshold, (vm, value) => vm.MicVadThreshold = value);

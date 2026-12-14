@@ -234,6 +234,7 @@ namespace VRCLS.Services.Audio
                     return;
                 }
 
+                if (_recognitionService is VRCLS.Services.Recognition.FileRecognitionService file && !file.IsRunning) file.Start();
                 SetState(IsCapturing ? PipelineState.Capturing : PipelineState.Idle);
                 _activeStreamingSegmentId = 0;
                 Interlocked.Exchange(ref _activeStreamingCapturedAtUtcTicks, DateTime.MinValue.Ticks);

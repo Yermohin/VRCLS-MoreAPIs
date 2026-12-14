@@ -1178,6 +1178,26 @@ namespace VRCLS.UI.ViewModels
                     HandleAudioCaptureDeviceFallback(error);
                     return;
 
+                case ServiceErrorCode.RecognitionApiFailed:
+                    QueueUi(() =>
+                    {
+                        var mic = error.GetContext("Pipeline") == "Mic";
+                        if (mic)
+                        {
+                            if (!ReferenceEquals(sender, _micPipeline) || !IsMicListening) return;
+                            StopMicCapture();
+                        }
+                        else
+                        {
+                            if (error.GetContext("Pipeline") != "Desktop" ||
+                                !ReferenceEquals(sender, _desktopPipeline) || !IsDesktopListening) return;
+                            StopDesktopCapture();
+                        }
+                        var channel = mic ? "麦克风" : "监听音频";
+                        NotifyServiceWarning("Recognition", $"{channel}识别已暂停。{error.Exception?.Message}。请检查语音识别 API 的模型名、地址和密钥，修正后重新开启。");
+                    }, DispatcherPriority.Normal);
+                    return;
+
                 case ServiceErrorCode.AudioProcessingRepeatedFailures:
                     HandleAudioProcessingRepeatedFailures(error);
                     return;
@@ -2975,6 +2995,8 @@ namespace VRCLS.UI.ViewModels
                 isLoopback ? "loopback" : "capture",
                 mode,
                 BuildRecognitionBackendSignature(),
+                _config.UsesAsrApi(source) ? AppConfig.CustomApiEngine + ":" + _config.RecognitionProtocol + ":" + _config.AsrModel : _config.ResolveChineseAsrEngine(source),
+                _config.ResolveSourceLanguage(source),
                 _config.LocalRecognitionModelValue,
                 vadRoute.MinSilenceDuration.ToString("F3"),
                 vadRoute.MaxSegmentSeconds.ToString("F3"),
@@ -3303,6 +3325,7 @@ namespace VRCLS.UI.ViewModels
 
         private static string NormalizeSelectedRecognitionLanguage(string? value, string defaultLanguage)
         {
+            if (NormalizeLanguageCode(value) == "auto") return "auto";
             var normalized = NormalizeLanguageCode(value);
             if (string.IsNullOrWhiteSpace(normalized)
                 || string.Equals(normalized, "none", StringComparison.OrdinalIgnoreCase)
@@ -3540,6 +3563,7 @@ namespace VRCLS.UI.ViewModels
                 {
                     _logger.Warning(ex, "Translation service failed. mode={Mode}, source={Source}", currentMode, result.Source);
                     AddLog("Translation", $"Translation failed: {ex.Message}", "Warning");
+                    if (resultSource is "Mic" or "Desktop") return;
                 }
                 if (!string.IsNullOrWhiteSpace(translationResult))
                 {
@@ -4803,6 +4827,18 @@ namespace VRCLS.UI.ViewModels
                     }
                 }
                 catch (Exception ex) { _logger.Warning(ex, "Failed to switch desktop capture target."); }
+            }
+            if (!isSettingsReloading)
+            {
+                bool apiChanged = e.PropertyName is nameof(SettingsViewModel.AsrApiKey)
+                    or nameof(SettingsViewModel.AsrProtocolIndex) or nameof(SettingsViewModel.AsrModel)
+                    or nameof(SettingsViewModel.AsrBaseUrl);
+                if (apiChanged && IsMicListening && _config.UsesAsrApi("Mic")) ToggleMic();
+                if (apiChanged && IsDesktopListening && _config.UsesAsrApi("Desktop")) ToggleDesktop();
+                if (IsMicListening && e.PropertyName is nameof(SettingsViewModel.MicChineseAsrEngine) or nameof(SettingsViewModel.MicSourceLanguage))
+                    ToggleMic();
+                if (IsDesktopListening && e.PropertyName is nameof(SettingsViewModel.DesktopChineseAsrEngine) or nameof(SettingsViewModel.DesktopSourceLanguage))
+                    ToggleDesktop();
             }
             if (e.PropertyName == nameof(SettingsViewModel.UseLocalRecognition))
             {

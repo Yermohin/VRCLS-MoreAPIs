@@ -39,7 +39,7 @@ namespace VRCLS.Services.Translation
         public OpenAiTranslationService(AppConfig config)
         {
             _config = config ?? throw new ArgumentNullException(nameof(config));
-            _httpClient = new HttpClient
+            _httpClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             {
                 Timeout = TimeSpan.FromSeconds(30),
             };
@@ -63,14 +63,14 @@ namespace VRCLS.Services.Translation
             var cfg = _config.OpenAiConfig ?? new OpenAiConfig();
             if (string.IsNullOrWhiteSpace(cfg.BaseUrl) || string.IsNullOrWhiteSpace(cfg.Model))
             {
-                _logger.Warning("OpenAI 缈昏瘧閰嶇疆涓嶅畬鏁? (base_url/model)");
+                _logger.Warning("请填写翻译接口地址和模型名称");
                 return string.Empty;
             }
 
             var endpoint = BuildChatCompletionsEndpoint(cfg.BaseUrl);
             if (endpoint == null)
             {
-                _logger.Warning("OpenAI base_url 鏃犳晥: {BaseUrl}", cfg.BaseUrl);
+                _logger.Warning("翻译接口地址无效");
                 return string.Empty;
             }
 
@@ -94,6 +94,13 @@ namespace VRCLS.Services.Translation
                 ["temperature"] = cfg.Temperature,
                 ["max_tokens"] = cfg.MaxTokens
             };
+            if (cfg.Model.StartsWith("qwen-mt-", StringComparison.OrdinalIgnoreCase))
+            {
+                payload.Remove("temperature");
+                payload.Remove("max_tokens");
+                payload["messages"] = new[] { new { role = "user", content = text } };
+                payload["translation_options"] = new { source_lang = "auto", target_lang = targetName };
+            }
             ApplyExtraBody(payload, cfg.ExtraBody);
 
             using var req = new HttpRequestMessage(HttpMethod.Post, endpoint)
@@ -108,11 +115,11 @@ namespace VRCLS.Services.Translation
 
             try
             {
-                var resp = await _httpClient.SendAsync(req);
+                using var resp = await _httpClient.SendAsync(req);
                 var body = await resp.Content.ReadAsStringAsync();
                 if (!resp.IsSuccessStatusCode)
                 {
-                    _logger.Warning("OpenAI 缈昏瘧澶辫触 - Status={Status}, Body={Body}", (int)resp.StatusCode, TrimForLog(body));
+                    _logger.Warning("翻译请求失败 HTTP {Status}", (int)resp.StatusCode);
                     return string.Empty;
                 }
 
@@ -121,7 +128,7 @@ namespace VRCLS.Services.Translation
             }
             catch (Exception ex)
             {
-                _logger.Warning(ex, "OpenAI 缈昏瘧寮傚父 (endpoint={Endpoint})", endpoint);
+                _logger.Warning("翻译请求异常 {ErrorType}", ex.GetType().Name);
                 return string.Empty;
             }
         }
@@ -133,7 +140,14 @@ namespace VRCLS.Services.Translation
                 return null;
             }
             // User should configure base_url to point to the provider's API root (e.g. .../v1/ or .../api/paas/v4/).
-            return new Uri(baseUri, "chat/completions");
+            if (baseUri.UserInfo.Length != 0 || baseUri.Fragment.Length != 0) return null;
+            if (baseUri.Scheme != Uri.UriSchemeHttps && !(baseUri.IsLoopback && baseUri.Scheme == Uri.UriSchemeHttp))
+                return null;
+            var builder = new UriBuilder(baseUri);
+            var path = builder.Path.TrimEnd('/');
+            builder.Path = path.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase)
+                ? path : path + "/chat/completions";
+            return builder.Uri;
         }
 
         private static void ApplyExtraBody(Dictionary<string, object?> payload, string? extraBody)
@@ -225,7 +239,7 @@ Requirements:
                 {
                     if (err.TryGetProperty("message", out var msg) && msg.ValueKind == JsonValueKind.String)
                     {
-                        _logger.Warning("OpenAI 缈昏瘧 error.message: {Message}", msg.GetString());
+                        _logger.Warning("翻译接口返回错误");
                     }
                 }
             }

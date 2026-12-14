@@ -178,6 +178,9 @@ namespace VRCLS.Services.Translation
                 result = await selected.TranslateAsync(text ?? string.Empty, targetLanguage, sourceLanguage, routeHint);
             }
 
+            if (selected == _openAi && string.IsNullOrWhiteSpace(result))
+                throw new InvalidOperationException("翻译 API 未返回译文，请检查翻译页的模型、链接和密钥。");
+
             // If a non-backend engine is selected but returns empty, fall back to backend.
             // Python translator intentionally does NOT fall back to server.
             if (selected != _server && selected != _python && string.IsNullOrWhiteSpace(result))
