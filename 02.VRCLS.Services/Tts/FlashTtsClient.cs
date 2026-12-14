@@ -45,15 +45,12 @@ public sealed class FlashTtsClient(HttpClient client)
             ["rate"] = Math.Clamp(config.TtsSpeed, 0.5f, 2f)
         };
         var lang = (language ?? "").Trim().ToLowerInvariant().Split('-', '_', ':')[0].Trim();
-        // Custom preview text has no translation metadata. Kana is a useful fallback.
-        if ((lang is "" or "auto") && System.Text.RegularExpressions.Regex.IsMatch(text, @"[\u3041-\u3096\u30A1-\u30FA]"))
-            lang = "ja";
         if (lang is "jp" or "japanese" or "日语") lang = "ja";
         if (lang is "zh" or "en" or "fr" or "de" or "ja" or "ko" or "ru" or "pt" or "th"
             or "id" or "vi" or "es" or "it" or "ms" or "fil" or "ar")
             input["language_hints"] = new[] { lang };
-        if (lang == "ja" && config.FlashJapaneseConversation && !string.IsNullOrWhiteSpace(config.FlashJapaneseInstruction))
-            input["instruction"] = config.FlashJapaneseInstruction.Trim();
+        if (config.FlashNaturalConversation && !string.IsNullOrWhiteSpace(config.FlashConversationInstruction))
+            input["instruction"] = config.FlashConversationInstruction.Trim();
         request.Content = JsonContent.Create(new { model, input });
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)

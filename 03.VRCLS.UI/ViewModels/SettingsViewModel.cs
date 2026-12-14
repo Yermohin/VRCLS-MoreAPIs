@@ -583,8 +583,8 @@ namespace VRCLS.UI.ViewModels
             nameof(FlashBaseUrl),
             nameof(FlashModel),
             nameof(FlashVoice),
-            nameof(FlashJapaneseConversation),
-            nameof(FlashJapaneseInstruction),
+            nameof(FlashNaturalConversation),
+            nameof(FlashConversationInstruction),
             nameof(TtsProvider),
             nameof(TtsOutputName),
             nameof(DesktopTtsOutputName),
@@ -5777,25 +5777,25 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             set { if (value != _config.FlashBaseUrl) { _config.FlashBaseUrl = value; OnPropertyChanged(nameof(FlashBaseUrl)); } }
         }
 
-        public bool FlashJapaneseConversation
+        public bool FlashNaturalConversation
         {
-            get => _config.FlashJapaneseConversation;
+            get => _config.FlashNaturalConversation;
             set
             {
-                if (value == _config.FlashJapaneseConversation) return;
-                _config.FlashJapaneseConversation = value;
-                OnPropertyChanged(nameof(FlashJapaneseConversation));
+                if (value == _config.FlashNaturalConversation) return;
+                _config.FlashNaturalConversation = value;
+                OnPropertyChanged(nameof(FlashNaturalConversation));
             }
         }
 
-        public string FlashJapaneseInstruction
+        public string FlashConversationInstruction
         {
-            get => _config.FlashJapaneseInstruction;
+            get => _config.FlashConversationInstruction;
             set
             {
-                if (value == _config.FlashJapaneseInstruction) return;
-                _config.FlashJapaneseInstruction = value;
-                OnPropertyChanged(nameof(FlashJapaneseInstruction));
+                if (value == _config.FlashConversationInstruction) return;
+                _config.FlashConversationInstruction = value;
+                OnPropertyChanged(nameof(FlashConversationInstruction));
             }
         }
 
@@ -7434,7 +7434,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 if (!string.IsNullOrWhiteSpace(TtsTestText) && TtsTestText.Trim() != LegacyDefaultTtsTestText)
                     return "auto";
                 var target = GetLanguageGroupKey(_config.ResolvePrimaryTargetLanguage("Mic"));
-                return _ttsSampleTextByLanguage.ContainsKey(target) ? target : "ja";
+                return _ttsSampleTextByLanguage.ContainsKey(target) ? target : "en";
             }
             if (!string.IsNullOrWhiteSpace(voiceName) && !IsOmniVoiceTtsProvider)
             {

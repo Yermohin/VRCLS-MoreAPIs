@@ -36,12 +36,12 @@
                     </DockPanel>
                     <TextBlock Text="默认日语男声 Nagi。可粘贴同地域 Flash 音色 ID，或导入测试工具的 voices-3.1-flash.json 后选择。"
                                Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
-                    <CheckBox Margin="0,16,0,6" Content="日语自然会话" IsChecked="{Binding FlashJapaneseConversation}"/>
-                    <TextBox Margin="0,8,0,0" Text="{Binding FlashJapaneseInstruction, UpdateSourceTrigger=LostFocus}"
+                    <CheckBox Margin="0,16,0,6" Content="自然会话" IsChecked="{Binding FlashNaturalConversation}"/>
+                    <TextBox Margin="0,8,0,0" Text="{Binding FlashConversationInstruction, UpdateSourceTrigger=LostFocus}"
                              TextWrapping="Wrap" AcceptsReturn="True" MinLines="2" MaxLines="5" VerticalScrollBarVisibility="Auto"
-                             IsEnabled="{Binding FlashJapaneseConversation}" Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="日语说话方式（不朗读指令）"/>
-                    <TextBlock Text="仅用于日语。下方试听可输入含假名的句子，关闭后可对比原始语调。"
+                             IsEnabled="{Binding FlashNaturalConversation}" Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="说话方式（适用于所有语言）"/>
+                    <TextBlock Text="所有语言共用这条指令，朗读语言仍跟随原文或译文。关闭后可对比原始语调。"
                                Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
                 </StackPanel>
             </materialDesign:Card>

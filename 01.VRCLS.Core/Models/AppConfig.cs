@@ -494,8 +494,17 @@ namespace VRCLS.Core.Models
         public string FlashApiKey { get; set; } = "";
         public string FlashModel { get; set; } = "qwen-audio-3.1-tts-flash";
         public string FlashBaseUrl { get; set; } = "https://dashscope.aliyuncs.com/api/v1";
-        public bool FlashJapaneseConversation { get; set; } = true;
-        public string FlashJapaneseInstruction { get; set; } = "请用标准日语，像和熟悉的朋友聊天一样轻松自然。按东京方言的词汇高低重音和语义分组连贯地说，助词轻读，句末自然收尾。疑问句根据语境轻微上扬，避免逐字朗读和机械停顿。";
+        // Honor an earlier opt-out without applying a language-specific prompt globally.
+        private bool? _naturalConversation;
+        public bool FlashNaturalConversation
+        {
+            get => _naturalConversation ?? true;
+            set => _naturalConversation = value;
+        }
+
+        [JsonPropertyName("FlashJapaneseConversation")]
+        public bool LegacyConversationSwitch { set => _naturalConversation ??= value; }
+        public string FlashConversationInstruction { get; set; } = "像和熟悉的朋友聊天一样，使用原文的语言和自然的口语语调。根据语义连贯地说，轻重音、语速和停顿随内容自然变化，避免逐字朗读或夸张表演。";
         public string FlashVoice { get; set; } = "qwen-audio-3.1-tts-flash-nagi_ja";
 
         // 0 = server, 1 = system, 2 = direct DashScope API.

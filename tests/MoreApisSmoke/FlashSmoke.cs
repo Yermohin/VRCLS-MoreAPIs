@@ -9,7 +9,7 @@ internal sealed class FlashSmoke : HttpMessageHandler
     private string expectedModel = FlashTtsClient.Model;
     private string expectedVoice = FlashTtsClient.Nagi;
     private string? expectedLanguage = "ja";
-    private string? expectedInstruction = new AppConfig().FlashJapaneseInstruction;
+    private string? expectedInstruction = new AppConfig().FlashConversationInstruction;
     private string expectedText = "こんにちは";
     private bool truncated;
     private int calls;
@@ -64,22 +64,34 @@ internal sealed class FlashSmoke : HttpMessageHandler
         try { await Run(); throw new Exception("Wrong voice accepted"); } catch (InvalidOperationException) { }
         if (handler.calls != 2) throw new Exception("Unexpected retry");
         handler.truncated = false;
-        handler.expectedModel = cfg.FlashModel = "qwen-audio-3.1-tts-plus";
-        handler.expectedVoice = cfg.FlashVoice = cfg.FlashModel + "-test";
-        foreach (var (code, hint) in new[] { ("zh-CN", "zh"), ("en_US", "en"), ("ru", "ru"), ("ja:日语", "ja"), ("auto", (string?)null) })
+        var previous = JsonSerializer.Deserialize<AppConfig>(
+            """{"FlashJapaneseConversation":false,"FlashJapaneseInstruction":"old prompt"}""")!;
+        if (previous.FlashNaturalConversation || previous.FlashConversationInstruction == "old prompt" ||
+            JsonSerializer.Serialize(previous).Contains("FlashJapanese"))
+            throw new Exception("Legacy conversation settings not migrated");
+
+        foreach (var model in new[] { FlashTtsClient.Model, "qwen-audio-3.1-tts-plus" })
         {
-            handler.expectedLanguage = hint;
-            handler.expectedInstruction = hint == "ja" ? cfg.FlashJapaneseInstruction : null;
-            handler.expectedText = code == "auto" ? "Hello" : "こんにちは";
-            await api.SynthesizeAsync(cfg, handler.expectedText, code, CancellationToken.None);
+            handler.expectedModel = cfg.FlashModel = model;
+            handler.expectedVoice = cfg.FlashVoice = model + "-test";
+            foreach (var (code, hint, text) in new[]
+            {
+                ("zh-CN", "zh", "你好"), ("en_US", "en", "Hello"), ("ru", "ru", "Привет"),
+                ("ja:日语", "ja", "こんにちは"), ("ko", "ko", "안녕"), ("auto", (string?)null, "こんにちは"),
+                ("auto", null, "Hi"), ("pl", null, "Cześć")
+            })
+            {
+                handler.expectedLanguage = hint;
+                handler.expectedText = text;
+                foreach (var enabled in new[] { true, false })
+                {
+                    cfg.FlashNaturalConversation = enabled;
+                    cfg.FlashConversationInstruction = "  轻松自然  ";
+                    handler.expectedInstruction = enabled ? "轻松自然" : null;
+                    await api.SynthesizeAsync(cfg, text, code, CancellationToken.None);
+                }
+            }
         }
-        handler.expectedText = "こんにちは";
-        handler.expectedLanguage = "ja";
-        cfg.FlashJapaneseConversation = false;
-        await api.SynthesizeAsync(cfg, handler.expectedText, "auto", CancellationToken.None);
-        cfg.FlashJapaneseConversation = true;
-        handler.expectedInstruction = cfg.FlashJapaneseInstruction = "自然な日本語で";
-        await api.SynthesizeAsync(cfg, handler.expectedText, "auto", CancellationToken.None);
         cfg.FlashModel = FlashTtsClient.Model;
         handler.delay = true;
         cfg.FlashVoice = FlashTtsClient.Nagi;
