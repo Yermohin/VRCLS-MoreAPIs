@@ -980,6 +980,7 @@ namespace VRCLS.UI.ViewModels
                     .Select(t => new SteamVrOverlayTranscript
                     {
                         Source = t.Source ?? string.Empty,
+                        OriginalInTranslation1 = t.OriginalInTranslation1,
                         Original = t.Original ?? string.Empty,
                         Translation = t.Translation ?? string.Empty,
                         Translation2 = t.Translation2 ?? string.Empty,
@@ -3634,24 +3635,16 @@ namespace VRCLS.UI.ViewModels
                 QueueUi(() => HandleRateLimitNotification(rateLimitPayload), DispatcherPriority.Background);
                 return;
             }
-            var displayTranslation = joinedTranslation;
-            var displayOriginal = original;
-            if (isTextMode)
-            {
-                displayTranslation = string.IsNullOrWhiteSpace(joinedTranslation) ? original : joinedTranslation;
-                displayOriginal = string.Empty;
-            }
-            var displayOriginalText = displayOriginal ?? string.Empty;
-            var displayTranslationText = displayTranslation ?? string.Empty;
-            var displayTranslation1 = result.Translation ?? string.Empty;
+            // Decide from this row's content, even when a translation target is configured.
+            var originalInTranslation1 = !string.IsNullOrWhiteSpace(original)
+                && string.IsNullOrWhiteSpace(result.Translation)
+                && string.IsNullOrWhiteSpace(result.Translation2)
+                && string.IsNullOrWhiteSpace(result.Translation3);
+            var displayOriginalText = originalInTranslation1 ? string.Empty : original;
+            var displayTranslationText = originalInTranslation1 ? original : joinedTranslation;
+            var displayTranslation1 = originalInTranslation1 ? original : result.Translation ?? string.Empty;
             var displayTranslation2 = result.Translation2 ?? string.Empty;
             var displayTranslation3 = result.Translation3 ?? string.Empty;
-            if (isTextMode && string.IsNullOrWhiteSpace(displayTranslation1)
-                && string.IsNullOrWhiteSpace(displayTranslation2)
-                && string.IsNullOrWhiteSpace(displayTranslation3))
-            {
-                displayTranslation1 = original;
-            }
             var logMessage = hasPhotoImageResult && string.IsNullOrWhiteSpace(original) && string.IsNullOrWhiteSpace(joinedTranslation)
                 ? $"Image result: {Path.GetFileName(photoImagePath)}"
                 : string.IsNullOrWhiteSpace(original)
@@ -3662,6 +3655,7 @@ namespace VRCLS.UI.ViewModels
             var transcript = new TranscriptItem
             {
                 Source = resultSource,
+                OriginalInTranslation1 = originalInTranslation1,
                 Original = displayOriginalText,
                 Translation = displayTranslation1,
                 Translation2 = displayTranslation2,
@@ -4309,6 +4303,7 @@ namespace VRCLS.UI.ViewModels
                 transcript.Translation,
                 transcript.Translation2,
                 transcript.Translation3,
+                transcript.OriginalInTranslation1,
                 "main window");
         }
 
@@ -4415,6 +4410,7 @@ namespace VRCLS.UI.ViewModels
                 transcript.Translation,
                 transcript.Translation2,
                 transcript.Translation3,
+                transcript.OriginalInTranslation1,
                 "steamvr panel");
         }
 
@@ -4423,6 +4419,7 @@ namespace VRCLS.UI.ViewModels
             string? translation1,
             string? translation2,
             string? translation3,
+            bool originalInTranslation1,
             string trigger)
         {
             if (!_config.CopyBox)
@@ -4435,6 +4432,14 @@ namespace VRCLS.UI.ViewModels
             {
                 _config.CopyLanguageMask = mask;
                 PersistConfigSafe();
+            }
+
+            // Text-only rows display the source in the first translation slot.
+            // Keep translation-only copying compatible and never copy that slot twice.
+            if (originalInTranslation1 && (mask & TranscriptLanguageMask.Original) != 0)
+            {
+                original = translation1;
+                translation1 = null;
             }
 
             var text = BuildClipboardText(original, translation1, translation2, translation3, mask);

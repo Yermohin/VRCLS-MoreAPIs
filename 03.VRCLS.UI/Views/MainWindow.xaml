@@ -582,12 +582,27 @@
                                                FontSize="18" FontWeight="Bold" Foreground="White"
                                                TextWrapping="Wrap" LineHeight="26"
                                                Effect="{StaticResource SubtitleShadow}">
-                                        <TextBlock.Visibility>
-                                            <MultiBinding Converter="{StaticResource MultiAndVisibilityConverter}">
-                                                <Binding Path="Translation"/>
-                                                <Binding Path="DataContext.ShowTranslation1" RelativeSource="{RelativeSource AncestorType=Window}"/>
-                                            </MultiBinding>
-                                        </TextBlock.Visibility>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Visibility">
+                                                    <Setter.Value>
+                                                        <MultiBinding Converter="{StaticResource MultiAndVisibilityConverter}">
+                                                            <Binding Path="Translation"/>
+                                                            <Binding Path="DataContext.ShowTranslation1" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                        </MultiBinding>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding OriginalInTranslation1}" Value="True"/>
+                                                            <Condition Binding="{Binding DataContext.ShowOriginal, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"/>
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
                                     </TextBlock>
                                     <TextBlock Text="{Binding Translation2}"
                                                FontSize="18" FontWeight="Bold" Foreground="White"
