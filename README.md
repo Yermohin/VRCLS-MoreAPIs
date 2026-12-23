@@ -223,6 +223,11 @@ dotnet run --project .\tests\VRCLS.BackendSmoke\VRCLS.BackendSmoke.csproj
 - [VRChat 拍照翻译实现说明](docs/2026-04-12_VRChat拍照翻译实现说明.md)
 - [声音克隆音色预设](docs/声音克隆音色预设.md)
 
+## 增强版贡献者
+
+- [Yermokhin](https://github.com/KirillYermokhin) — 开发与维护
+- [Ori (OpenAI Codex)](https://github.com/codex) — AI 辅助编程
+
 ## 许可证
 
 本项目基于原 VRCLS 项目的许可证，具体条款待确认。
