@@ -225,7 +225,7 @@ dotnet run --project .\tests\VRCLS.BackendSmoke\VRCLS.BackendSmoke.csproj
 
 ## 增强版贡献者
 
-- [Yermokhin](https://github.com/KirillYermokhin) — 开发与维护
+- [Yermokhin](https://github.com/Yermohin) — 开发与维护
 - [Ori (OpenAI Codex)](https://github.com/codex) — AI 辅助编程
 
 ## 许可证
