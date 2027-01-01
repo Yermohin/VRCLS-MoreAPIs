@@ -655,34 +655,43 @@
                     </Grid.RowDefinitions>
                     <Grid DataContext="{Binding QuickSettings}" Margin="4,0,0,5">
                         <Grid.Resources>
-                            <Style x:Key="QuickLanguage" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
-                                <Setter Property="SelectedValuePath" Value="Code"/>
-                                <Setter Property="DisplayMemberPath" Value="DisplayName"/>
-                                <Setter Property="TextSearch.TextPath" Value="DisplayName"/>
+                            <Style x:Key="QuickSelector" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
                                 <Setter Property="IsSynchronizedWithCurrentItem" Value="False"/>
                                 <Setter Property="materialDesign:HintAssist.IsFloating" Value="True"/>
                                 <Setter Property="Foreground" Value="White"/>
                                 <Setter Property="Margin" Value="0,0,12,0"/>
                                 <Setter Property="FontSize" Value="13"/>
+                            </Style>
+                            <Style x:Key="QuickLanguage" TargetType="ComboBox" BasedOn="{StaticResource QuickSelector}">
+                                <Setter Property="SelectedValuePath" Value="Code"/>
+                                <Setter Property="DisplayMemberPath" Value="DisplayName"/>
+                                <Setter Property="TextSearch.TextPath" Value="DisplayName"/>
                                 <Setter Property="ToolTip" Value="{Binding SelectedItem.DisplayName, RelativeSource={RelativeSource Self}}"/>
                             </Style>
                         </Grid.Resources>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition MinWidth="112"/>
                             <ColumnDefinition/>
                             <ColumnDefinition/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0" Style="{StaticResource QuickLanguage}"
+                        <ComboBox Grid.Column="0" Style="{StaticResource QuickSelector}"
+                                  materialDesign:HintAssist.Hint="{DynamicResource QuickMicDevice}"
+                                  AutomationProperties.Name="{DynamicResource QuickMicDevice}"
+                                  ItemsSource="{Binding MicDevices}"
+                                  SelectedItem="{Binding MicName, Mode=TwoWay}"
+                                  ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}}"/>
+                        <ComboBox Grid.Column="1" Style="{StaticResource QuickLanguage}"
                                   materialDesign:HintAssist.Hint="{DynamicResource QuickMicSourceLanguage}"
                                   AutomationProperties.Name="{DynamicResource QuickMicSourceLanguage}"
                                   ItemsSource="{Binding MicSourceLanguages}"
                                   SelectedValue="{Binding MicSourceLanguage, Mode=TwoWay}"/>
-                        <ComboBox Grid.Column="1" Style="{StaticResource QuickLanguage}"
+                        <ComboBox Grid.Column="2" Style="{StaticResource QuickLanguage}"
                                   materialDesign:HintAssist.Hint="{DynamicResource QuickMicTargetTranslationLanguage}"
                                   AutomationProperties.Name="{DynamicResource QuickMicTargetTranslationLanguage}"
                                   ItemsSource="{Binding TargetLanguages}"
                                   SelectedValue="{Binding MicTargetTranslationLanguage, Mode=TwoWay}"/>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{DynamicResource '启用 TTS 播报'}">
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{DynamicResource '启用 TTS 播报'}">
                             <TextBlock Text="TTS" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <ToggleButton IsChecked="{Binding EnableTts, Mode=TwoWay}"
                                           AutomationProperties.Name="TTS"

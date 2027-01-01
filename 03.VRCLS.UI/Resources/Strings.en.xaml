@@ -663,6 +663,7 @@
     <sys:String x:Key="QuickStartBtnPrev">Back</sys:String>
     <sys:String x:Key="QuickStartBtnNext">Next</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">Finish</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">Mic input</sys:String>
+    <sys:String x:Key="QuickMicDevice">Microphone</sys:String>
+    <sys:String x:Key="QuickMicSourceLanguage">Speech language</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">Translate to</sys:String>
 </ResourceDictionary>

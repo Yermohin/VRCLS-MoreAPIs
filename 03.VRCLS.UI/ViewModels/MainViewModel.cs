@@ -157,7 +157,6 @@ namespace VRCLS.UI.ViewModels
         private string _desktopText = string.Empty;
         private string _micTranslation = string.Empty;
         private string _desktopTranslation = string.Empty;
-        private string _selectedMicDevice = "default";
         private bool _isMicSpeaking;
         private bool _isDesktopSpeaking;
         private float _micVolume;
@@ -178,7 +177,6 @@ namespace VRCLS.UI.ViewModels
         private PhotoTranslationWindow? _photoTranslationWindow;
         private bool _isPhotoTranslationSessionOpen;
         private bool _closingPhotoTranslationWindow;
-        public ObservableCollection<string> MicDevices { get; } = new();
         public ObservableCollection<LogItem> Logs { get; } = new();
         public ObservableCollection<TranscriptItem> Transcripts { get; } = new();
         public ObservableCollection<PhotoTranslationResultItem> PhotoTranslationResults { get; } = new();
@@ -292,11 +290,7 @@ namespace VRCLS.UI.ViewModels
             CloseHomeAlertCommand = new RelayCommand(CloseHomeAlert);
             CloseRateLimitNoticeCommand = new RelayCommand(CloseRateLimitNotice);
             InitializeUiFlushTimer();
-            MicDevices.Add(DefaultDeviceDisplayName);
-            // �����ü���ʱ���� "default" ת��Ϊ��ʾ��
-            var configMicName = string.IsNullOrWhiteSpace(_config.MicName) ? DefaultDeviceConfigValue : _config.MicName;
-            SelectedMicDevice = configMicName == DefaultDeviceConfigValue ? DefaultDeviceDisplayName : configMicName;
-            _logger.Information("MainViewModel 核心初始化完成 - 麦克风设备: {MicDevice}", SelectedMicDevice);
+            _logger.Information("MainViewModel 核心初始化完成 - 麦克风设备: {MicDevice}", QuickSettings.MicName);
         }
 
         public void InitializeRuntimeServices()
@@ -318,7 +312,7 @@ namespace VRCLS.UI.ViewModels
             InitializeSteamVrOverlay();
             InitializeOscServer();
             InitializePhotoTranslation();
-            _logger.Information("MainViewModel 运行时服务初始化完成 - 麦克风设备: {MicDevice}", SelectedMicDevice);
+            _logger.Information("MainViewModel 运行时服务初始化完成 - 麦克风设备: {MicDevice}", QuickSettings.MicName);
         }
         private void InitializeOscServer()
         {
@@ -3857,17 +3851,16 @@ namespace VRCLS.UI.ViewModels
         }
         private void RefreshDevices()
         {
-            MicDevices.Clear();
-            MicDevices.Add(DefaultDeviceDisplayName);
+            var devices = QuickSettings.MicDevices;
 
             try
             {
                 using var enumerator = new MMDeviceEnumerator();
                 foreach (var device in enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
                 {
-                    if (!string.IsNullOrWhiteSpace(device.FriendlyName) && !MicDevices.Contains(device.FriendlyName))
+                    if (!string.IsNullOrWhiteSpace(device.FriendlyName) && !devices.Contains(device.FriendlyName))
                     {
-                        MicDevices.Add(device.FriendlyName);
+                        devices.Add(device.FriendlyName);
                     }
                 }
             }
@@ -4695,7 +4688,7 @@ namespace VRCLS.UI.ViewModels
             // The input bar remains live when the full settings window is closed.
             if (_settingsWindow == null && e.PropertyName is not (
                 nameof(SettingsViewModel.MicSourceLanguage) or nameof(SettingsViewModel.MicTargetTranslationLanguage)
-                or nameof(SettingsViewModel.TtsMode)))
+                or nameof(SettingsViewModel.MicName) or nameof(SettingsViewModel.TtsMode)))
                 return;
 
             var settingsViewModel = sender as SettingsViewModel;
@@ -4766,7 +4759,7 @@ namespace VRCLS.UI.ViewModels
             {
                 ApplyOscServerRuntimeSettings(settingsVm);
             }
-            if (e.PropertyName == nameof(SettingsViewModel.MicName))
+            if (!isSettingsReloading && _runtimeServicesInitialized && e.PropertyName == nameof(SettingsViewModel.MicName))
             {
                 try { EnsureMicCaptureStarted(); } catch (Exception ex) { _logger.Warning(ex, "Failed to switch mic device."); }
             }
@@ -5270,7 +5263,6 @@ namespace VRCLS.UI.ViewModels
             Application.Current?.Dispatcher.Invoke(() =>
             {
                 var settingsVm = QuickSettings;
-                settingsVm.SyncFromMainViewModel(this);
                 if (targetTabIndex.HasValue)
                 {
                     settingsVm.SelectedSettingsTabIndex = targetTabIndex.Value;
@@ -5785,18 +5777,6 @@ namespace VRCLS.UI.ViewModels
         {
             get => _desktopTranslation;
             set => SetField(ref _desktopTranslation, value);
-        }
-        public string SelectedMicDevice
-        {
-            get => _selectedMicDevice;
-            set
-            {
-                if (SetField(ref _selectedMicDevice, value))
-                {
-                    // ���浽����ʱ������ʾ��ת��������ֵ
-                    _config.MicName = value == DefaultDeviceDisplayName ? DefaultDeviceConfigValue : value;
-                }
-            }
         }
         public string CurrentSource
         {

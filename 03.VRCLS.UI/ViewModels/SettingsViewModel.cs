@@ -2247,48 +2247,6 @@ namespace VRCLS.UI.ViewModels
             CommandManager.InvalidateRequerySuggested();
         }
 
-public void SyncFromMainViewModel(MainViewModel mainViewModel)
-        {
-            if (mainViewModel == null) return;
-
-            // Updating ItemsSource can cause ComboBox selection to re-evaluate and push a new value
-            // back into the binding. Guard with _isLoadingConfig to avoid overwriting persisted config.
-            var currentMic = MicName;
-
-            _isLoadingConfig = true;
-            try
-            {
-                MicDevices.Clear();
-
-                // Always keep "default device" option at the top.
-                MicDevices.Add(MainViewModel.DefaultDeviceDisplayName);
-
-                foreach (var device in mainViewModel.MicDevices.Distinct())
-                {
-                    if (string.IsNullOrWhiteSpace(device)) continue;
-                    if (string.Equals(device, MainViewModel.DefaultDeviceDisplayName, StringComparison.OrdinalIgnoreCase)) continue;
-                    MicDevices.Add(device);
-                }
-
-                // If the previously selected device is not currently enumerated, keep it visible
-                // so that opening Settings does not silently revert to default.
-                if (!string.IsNullOrWhiteSpace(currentMic) && !MicDevices.Contains(currentMic))
-                {
-                    MicDevices.Add(currentMic);
-                }
-
-                MicName = currentMic;
-            }
-            finally
-            {
-                _isLoadingConfig = false;
-            }
-
-            HasPendingTranslationConfigChanges = false;
-
-            _logger?.Information("SettingsViewModel同步MainViewModel设备列表");
-        }
-
         public void PersistConfig()
         {
             _configSaveDebounceTimer.Stop();
@@ -2479,9 +2437,10 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                 ApiPort = _config.ApiPort;
 
             // 音频设置 - 麦克风（将配置值转换为显示名）
-            MicName = _config.MicName == MainViewModel.DefaultDeviceConfigValue
+            MicName = string.IsNullOrWhiteSpace(_config.MicName) || _config.MicName == MainViewModel.DefaultDeviceConfigValue
                 ? MainViewModel.DefaultDeviceDisplayName
                 : _config.MicName;
+            EnsureStringOptionPresent(MicDevices, MicName);
             VoiceMode = NormalizeVoiceMode(_config.VoiceMode);
             AutoStartMic = _config.AutoStartMic;
             DynamicThreshold = _config.DynamicThreshold;
@@ -4320,26 +4279,24 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             get => _micName;
             set
             {
-                if (EqualityComparer<string>.Default.Equals(_micName, value))
+                if (string.IsNullOrWhiteSpace(value) || _micName == value)
                 {
                     return;
                 }
 
                 _micName = value;
 
-                // Persist selected display name back to config value.
-                    if (!_isLoadingConfig)
-                    {
-                        _config.MicName = value == MainViewModel.DefaultDeviceDisplayName
-                            ? MainViewModel.DefaultDeviceConfigValue
-                            : value;
-
-                        ApplyTtsMicPassthroughStateFromSettings();
-                    }
-
-                    OnPropertyChanged();
+                if (!_isLoadingConfig)
+                {
+                    _config.MicName = value == MainViewModel.DefaultDeviceDisplayName
+                        ? MainViewModel.DefaultDeviceConfigValue
+                        : value;
+                    ApplyTtsMicPassthroughStateFromSettings();
                 }
+
+                OnPropertyChanged();
             }
+        }
 
         public int VoiceMode
         {

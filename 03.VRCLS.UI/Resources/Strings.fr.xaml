@@ -64,6 +64,7 @@
     <sys:String x:Key="QuickStartStep5Desc">Vous pouvez aussi saisir du texte ici pour le traduire et l'envoyer a VRChat sans parler.</sys:String>
     <sys:String x:Key="QuickStartStep6Title">Centre de parametres</sys:String>
     <sys:String x:Key="QuickStartStep6Desc">Enfin, cliquez sur l'icone d'engrenage pour configurer les langues, moteurs de traduction, modeles locaux et integrations VR.</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">Micro</sys:String>
+    <sys:String x:Key="QuickMicDevice">Microphone</sys:String>
+    <sys:String x:Key="QuickMicSourceLanguage">Langue parlée</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">Traduire en</sys:String>
 </ResourceDictionary>

@@ -663,6 +663,7 @@
     <sys:String x:Key="QuickStartBtnPrev">上一步</sys:String>
     <sys:String x:Key="QuickStartBtnNext">下一步</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">完成体验</sys:String>
+    <sys:String x:Key="QuickMicDevice">识别麦克风</sys:String>
     <sys:String x:Key="QuickMicSourceLanguage">识别语言</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">翻译语言</sys:String>
 </ResourceDictionary>

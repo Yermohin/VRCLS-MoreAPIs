@@ -64,6 +64,7 @@
     <sys:String x:Key="QuickStartStep5Desc">Можно ввести текст здесь, перевести его и отправить в VRChat без речи.</sys:String>
     <sys:String x:Key="QuickStartStep6Title">Центр настроек</sys:String>
     <sys:String x:Key="QuickStartStep6Desc">Наконец, нажмите значок шестеренки, чтобы настроить языки, движки перевода, локальные модели и интеграцию VR.</sys:String>
+    <sys:String x:Key="QuickMicDevice">Микрофон</sys:String>
     <sys:String x:Key="QuickMicSourceLanguage">Речь</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">Язык перевода</sys:String>
 </ResourceDictionary>
