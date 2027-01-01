@@ -3,6 +3,35 @@ using System.Text.Json.Nodes;
 using VRCLS.Core.Models;
 using VRCLS.Services.Recognition;
 
+var shared = System.Text.Json.JsonSerializer.Deserialize<AppConfig>("""
+    {
+        "micSourceLanguage": "ja",
+        "micTargetTranslationLanguage": "ru",
+        "micTargetTranslationLanguage2": "en",
+        "micTargetTranslationLanguage3": "none",
+        "textSendTargetTranslationLanguage": "fr",
+        "textSendTargetTranslationLanguage2": "de",
+        "textSendTargetTranslationLanguage3": "ja",
+        "desktopTargetTranslationLanguage": "ko",
+        "photoTargetTranslationLanguage": "fr"
+    }
+    """)!;
+if (shared.ResolvePrimaryTargetLanguage("TextSend") != "ru"
+    || shared.ResolveSecondaryTargetLanguage("TextSend") != "en"
+    || shared.ResolveTertiaryTargetLanguage("TextSend") != "none")
+    throw new Exception("Legacy text targets overrode the shared targets");
+shared.MicTargetTranslationLanguage = "de";
+shared.MicTargetTranslationLanguage2 = "none";
+shared.MicTargetTranslationLanguage3 = "ru";
+if (!shared.ResolveEnabledTargetLanguages("TextSend").SequenceEqual(shared.ResolveEnabledTargetLanguages("Mic"))
+    || shared.ResolvePrimaryTargetLanguage("TextSend") != "de"
+    || shared.ResolveSourceLanguage("TextSend") != "auto"
+    || shared.ResolveSourceLanguage("Mic") != "ja"
+    || shared.ResolvePrimaryTargetLanguage("Desktop") != "ko"
+    || shared.ResolvePrimaryTargetLanguage("Photo") != "fr")
+    throw new Exception("Shared translation routing mismatch");
+Console.WriteLine("Shared mic and manual translation targets passed");
+
 await FlashSmoke.RunAsync();
 
 foreach (var protocol in new[] { AsrProtocol.Transcriptions, AsrProtocol.AudioChat, AsrProtocol.DashScopeFile })

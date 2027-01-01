@@ -181,8 +181,6 @@
     <sys:String x:Key="桌面音频翻译设置">监听音频翻译设置</sys:String>
     <sys:String x:Key="MicTranslationEngineLabel">麦克风翻译引擎</sys:String>
     <sys:String x:Key="DesktopTranslationEngineLabel">监听音频翻译引擎</sys:String>
-    <sys:String x:Key="TextSendTranslationSettings">主窗体文字输入翻译</sys:String>
-    <sys:String x:Key="TextSendTranslationDescription">单独设置主窗体底部文字输入框的三路翻译目标语言。这里只影响手动输入发送，不影响麦克风和监听音频。</sys:String>
     <sys:String x:Key="PhotoTranslationSettings">拍照翻译</sys:String>
     <sys:String x:Key="PhotoTranslationDescription">设置 VRChat 照片识别后的返回模式和翻译目标语言，默认翻译为中文。</sys:String>
     <sys:String x:Key="PhotoTranslationModeLabel">显示模式</sys:String>
@@ -198,7 +196,6 @@
     <sys:String x:Key="PhotoTranslationWindowCopy">复制结果</sys:String>
     <sys:String x:Key="PhotoTranslationWindowPrevious">上一条</sys:String>
     <sys:String x:Key="PhotoTranslationWindowNext">下一条</sys:String>
-    <sys:String x:Key="TextSendTranslationLanguageLabel">主窗体输入翻译语言</sys:String>
     <sys:String x:Key="TranslationSaveHintPending">翻译配置已修改，关闭设置页或退出程序时会自动保存。</sys:String>
     <sys:String x:Key="TranslationSaveHintIdle">翻译配置会在关闭设置页或退出程序时自动保存；点击“同步翻译配置”会立即保存。</sys:String>
     <sys:String x:Key="BaseUrlExampleToolTip">例如: http://192.168.2.198:8980/api/ 或 https://www.voicelinkvr.top/api/</sys:String>
@@ -283,8 +280,8 @@
     <sys:String x:Key="DesktopTranslationEngineDescription">处理系统或应用内声音的翻译</sys:String>
     <sys:String x:Key="TranslatorRegionTitle">非开发者引擎区域</sys:String>
     <sys:String x:Key="TranslatorRegionDescription">选择中国大陆可优化网络连通性</sys:String>
-    <sys:String x:Key="MicLanguageChannelTitle">麦克风语言通道</sys:String>
-    <sys:String x:Key="MicLanguageChannelDescription">配置麦克风说话的语言，以及你希望翻译成的目标语言。</sys:String>
+    <sys:String x:Key="MicLanguageChannelTitle">麦克风与手动输入</sys:String>
+    <sys:String x:Key="MicLanguageChannelDescription">麦克风和手动输入共用三路翻译目标。识别语言只用于麦克风，手动输入自动识别原文语言。</sys:String>
     <sys:String x:Key="DesktopLanguageChannelTitle">监听音频语言通道</sys:String>
     <sys:String x:Key="DesktopLanguageChannelDescription">配置系统或应用内声音的识别语言，以及你希望翻译成的目标语言。</sys:String>
     <sys:String x:Key="RecognitionLanguageLabel">识别语言</sys:String>
@@ -666,4 +663,6 @@
     <sys:String x:Key="QuickStartBtnPrev">上一步</sys:String>
     <sys:String x:Key="QuickStartBtnNext">下一步</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">完成体验</sys:String>
+    <sys:String x:Key="QuickMicSourceLanguage">识别语言</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">翻译语言</sys:String>
 </ResourceDictionary>

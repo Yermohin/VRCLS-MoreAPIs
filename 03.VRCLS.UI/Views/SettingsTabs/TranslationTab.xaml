@@ -109,9 +109,9 @@
 
             <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
                 <StackPanel>
-                    <TextBlock Text="麦克风语言通道"
+                    <TextBlock Text="{DynamicResource MicLanguageChannelTitle}"
                                Style="{StaticResource SettingsSectionTitleTextStyle}"/>
-                    <TextBlock Text="配置麦克风识别语言和三路翻译目标。"
+                    <TextBlock Text="{DynamicResource MicLanguageChannelDescription}"
                                Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
 
                     <Grid Margin="0,18,0,12">
@@ -333,81 +333,6 @@
                         <ComboBox Grid.Column="1"
                                   ItemsSource="{Binding TargetLanguages}"
                                   SelectedValue="{Binding DesktopTargetTranslationLanguage3}"
-                                  SelectedValuePath="Code"
-                                  DisplayMemberPath="DisplayName"
-                                  TextSearch.TextPath="DisplayName"
-                                  Style="{StaticResource MaterialDesignOutlinedComboBox}">
-                            <ComboBox.GroupStyle>
-                                <StaticResource ResourceKey="LanguageComboGroupStyle"/>
-                            </ComboBox.GroupStyle>
-                        </ComboBox>
-                    </Grid>
-                </StackPanel>
-            </materialDesign:Card>
-
-            <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource TextSendTranslationSettings}"
-                               Style="{StaticResource SettingsSectionTitleTextStyle}"/>
-                    <TextBlock Text="{DynamicResource TextSendTranslationDescription}"
-                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
-
-                    <Grid Margin="0,18,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="88"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{DynamicResource FirstTranslationLabel}"
-                                   VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.8"/>
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding TargetLanguages}"
-                                  SelectedValue="{Binding TextSendTargetTranslationLanguage}"
-                                  SelectedValuePath="Code"
-                                  DisplayMemberPath="DisplayName"
-                                  TextSearch.TextPath="DisplayName"
-                                  Style="{StaticResource MaterialDesignOutlinedComboBox}">
-                            <ComboBox.GroupStyle>
-                                <StaticResource ResourceKey="LanguageComboGroupStyle"/>
-                            </ComboBox.GroupStyle>
-                        </ComboBox>
-                    </Grid>
-
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="88"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{DynamicResource SecondTranslationLabel}"
-                                   VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.8"/>
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding TargetLanguages}"
-                                  SelectedValue="{Binding TextSendTargetTranslationLanguage2}"
-                                  SelectedValuePath="Code"
-                                  DisplayMemberPath="DisplayName"
-                                  TextSearch.TextPath="DisplayName"
-                                  Style="{StaticResource MaterialDesignOutlinedComboBox}">
-                            <ComboBox.GroupStyle>
-                                <StaticResource ResourceKey="LanguageComboGroupStyle"/>
-                            </ComboBox.GroupStyle>
-                        </ComboBox>
-                    </Grid>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="88"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{DynamicResource ThirdTranslationLabel}"
-                                   VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   Opacity="0.8"/>
-                        <ComboBox Grid.Column="1"
-                                  ItemsSource="{Binding TargetLanguages}"
-                                  SelectedValue="{Binding TextSendTargetTranslationLanguage3}"
                                   SelectedValuePath="Code"
                                   DisplayMemberPath="DisplayName"
                                   TextSearch.TextPath="DisplayName"

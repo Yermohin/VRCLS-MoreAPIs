@@ -174,6 +174,7 @@ namespace VRCLS.UI.ViewModels
         private bool _isQuickStartGuideVisible;
         private int _quickStartStep = 1;
         private SettingsWindow? _settingsWindow;
+        public SettingsViewModel QuickSettings { get; }
         private PhotoTranslationWindow? _photoTranslationWindow;
         private bool _isPhotoTranslationSessionOpen;
         private bool _closingPhotoTranslationWindow;
@@ -211,10 +212,12 @@ namespace VRCLS.UI.ViewModels
             ICommandService commandService, ISteamVRService steamVrService, IModelUpdateService modelUpdateService,
             IBackendAuthService authService, VadCalibrationService vadCalibrationService,
             MicrophonePassthroughService microphonePassthroughService,
-            IPhotoTranslationService photoTranslationService)
+            IPhotoTranslationService photoTranslationService, SettingsViewModel quickSettings)
         {
             _logger.Debug("初始化 MainViewModel");
             _config = config ?? throw new ArgumentNullException(nameof(config));
+            QuickSettings = quickSettings;
+            QuickSettings.PropertyChanged += OnSettingsPropertyChanged;
             _oscService = oscService ?? throw new ArgumentNullException(nameof(oscService));
             _oscService.MessageReceived += OnOscMessageReceived;
             _pipelineFactory = pipelineFactory ?? throw new ArgumentNullException(nameof(pipelineFactory));
@@ -1836,17 +1839,11 @@ namespace VRCLS.UI.ViewModels
 
         private void SyncSettingsUiLanguage(string normalized)
         {
-            if (_settingsWindow == null)
-            {
-                return;
-            }
-
             try
             {
-                if (App.Services?.GetService(typeof(SettingsViewModel)) is SettingsViewModel settingsViewModel
-                    && !string.Equals(settingsViewModel.UiLanguage, normalized, StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(QuickSettings.UiLanguage, normalized, StringComparison.OrdinalIgnoreCase))
                 {
-                    settingsViewModel.UiLanguage = normalized;
+                    QuickSettings.UiLanguage = normalized;
                 }
             }
             catch (Exception ex)
@@ -2637,31 +2634,17 @@ namespace VRCLS.UI.ViewModels
                 ? DefaultDeviceConfigValue
                 : deviceName;
         }
-        private void EnsureMicPassthroughState(bool forceRestart = false)
+        private async void EnsureMicPassthroughState()
         {
             try
             {
-                if (!_config.TtsMicPassthroughEnabled || _config.TtsToggle == 0)
-                {
-                    _microphonePassthroughService.Stop();
-                    return;
-                }
-
                 var micDevice = ResolveConfiguredMicCaptureDevice();
                 var outputDevice = string.IsNullOrWhiteSpace(_config.TtsOutputName)
                     ? DefaultDeviceConfigValue
                     : _config.TtsOutputName;
 
                 _microphonePassthroughService.SetVolume(_config.TtsMicPassthroughVolume);
-                if (!forceRestart
-                    && _microphonePassthroughService.IsRunning
-                    && string.Equals(_microphonePassthroughService.MicDeviceName, micDevice, StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(_microphonePassthroughService.OutputDeviceName, outputDevice, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                _microphonePassthroughService.Start(micDevice, outputDevice);
+                await _microphonePassthroughService.SetEnabledAsync(_config.TtsMicPassthroughEnabled && _config.TtsToggle != 0, micDevice, outputDevice);
             }
             catch (Exception ex)
             {
@@ -4709,6 +4692,12 @@ namespace VRCLS.UI.ViewModels
         }
         private void OnSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
+            // The input bar remains live when the full settings window is closed.
+            if (_settingsWindow == null && e.PropertyName is not (
+                nameof(SettingsViewModel.MicSourceLanguage) or nameof(SettingsViewModel.MicTargetTranslationLanguage)
+                or nameof(SettingsViewModel.TtsMode)))
+                return;
+
             var settingsViewModel = sender as SettingsViewModel;
             var isSettingsReloading = settingsViewModel?.IsLoadingConfig == true;
 
@@ -4780,18 +4769,12 @@ namespace VRCLS.UI.ViewModels
             if (e.PropertyName == nameof(SettingsViewModel.MicName))
             {
                 try { EnsureMicCaptureStarted(); } catch (Exception ex) { _logger.Warning(ex, "Failed to switch mic device."); }
-                EnsureMicPassthroughState(forceRestart: true);
             }
-            if (e.PropertyName is nameof(SettingsViewModel.EnableTts)
-                or nameof(SettingsViewModel.TtsMode)
-                or nameof(SettingsViewModel.TtsOutputName)
-                or nameof(SettingsViewModel.TtsMicPassthroughEnabled)
-                or nameof(SettingsViewModel.TtsMicPassthroughVolume))
+            if (!isSettingsReloading && e.PropertyName == nameof(SettingsViewModel.TtsMode))
             {
-                EnsureMicPassthroughState(forceRestart: e.PropertyName == nameof(SettingsViewModel.TtsOutputName));
+                EnsureMicPassthroughState();
             }
-            if (e.PropertyName is nameof(SettingsViewModel.EnableTts)
-                or nameof(SettingsViewModel.TtsMode)
+            if (e.PropertyName is nameof(SettingsViewModel.TtsMode)
                 or nameof(SettingsViewModel.TtsMicPassthroughEnabled)
                 or nameof(SettingsViewModel.TtsMicPassthroughVolume)
                 or nameof(SettingsViewModel.MicTtsSpeakMask)
@@ -4840,8 +4823,10 @@ namespace VRCLS.UI.ViewModels
                     or nameof(SettingsViewModel.AsrBaseUrl);
                 if (apiChanged && IsMicListening && _config.UsesAsrApi("Mic")) ToggleMic();
                 if (apiChanged && IsDesktopListening && _config.UsesAsrApi("Desktop")) ToggleDesktop();
-                if (IsMicListening && e.PropertyName is nameof(SettingsViewModel.MicChineseAsrEngine) or nameof(SettingsViewModel.MicSourceLanguage))
+                if (IsMicListening && e.PropertyName == nameof(SettingsViewModel.MicChineseAsrEngine))
                     ToggleMic();
+                if (IsMicListening && e.PropertyName == nameof(SettingsViewModel.MicSourceLanguage))
+                    QueuePipelineRestart(restartMic: true, restartDesktop: false);
                 if (IsDesktopListening && e.PropertyName is nameof(SettingsViewModel.DesktopChineseAsrEngine) or nameof(SettingsViewModel.DesktopSourceLanguage))
                     ToggleDesktop();
             }
@@ -5088,8 +5073,7 @@ namespace VRCLS.UI.ViewModels
 
         private bool ShouldClearTtsQueueOnSettingsChange(string? propertyName)
         {
-            return propertyName is nameof(SettingsViewModel.EnableTts)
-                or nameof(SettingsViewModel.TtsMode)
+            return propertyName is nameof(SettingsViewModel.TtsMode)
                 or nameof(SettingsViewModel.MicTtsSpeakMask)
                 or nameof(SettingsViewModel.DesktopTtsSpeakMask)
                 or nameof(SettingsViewModel.MicTtsSpeakOriginal)
@@ -5212,7 +5196,7 @@ namespace VRCLS.UI.ViewModels
                 _logger.Warning(ex, "Failed to reconcile desktop capture after settings closed.");
             }
 
-            EnsureMicPassthroughState(forceRestart: true);
+            EnsureMicPassthroughState();
         }
         private void OpenSettings()
         {
@@ -5285,14 +5269,12 @@ namespace VRCLS.UI.ViewModels
         {
             Application.Current?.Dispatcher.Invoke(() =>
             {
-                var settingsVm = App.GetRequiredService<SettingsViewModel>();
+                var settingsVm = QuickSettings;
                 settingsVm.SyncFromMainViewModel(this);
                 if (targetTabIndex.HasValue)
                 {
                     settingsVm.SelectedSettingsTabIndex = targetTabIndex.Value;
                 }
-                settingsVm.PropertyChanged -= OnSettingsPropertyChanged;
-                settingsVm.PropertyChanged += OnSettingsPropertyChanged;
                 if (_settingsWindow != null && _settingsWindow.IsVisible)
                 {
                     // Reuse existing window; avoid multiple Settings windows.
@@ -5311,7 +5293,6 @@ namespace VRCLS.UI.ViewModels
                     }
                     finally
                     {
-                        settingsVm.PropertyChanged -= OnSettingsPropertyChanged;
                         _settingsWindow = null;
                     }
                 };
@@ -5943,6 +5924,7 @@ namespace VRCLS.UI.ViewModels
         };
         public void Dispose()
         {
+            QuickSettings.PropertyChanged -= OnSettingsPropertyChanged;
             var disposeStopwatch = Stopwatch.StartNew();
             _logger.Information("释放 MainViewModel 资源");
             try

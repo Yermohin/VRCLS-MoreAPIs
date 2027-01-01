@@ -181,8 +181,6 @@
     <sys:String x:Key="桌面音频翻译设置">Monitor audio translation settings</sys:String>
     <sys:String x:Key="MicTranslationEngineLabel">Mic translation engine</sys:String>
     <sys:String x:Key="DesktopTranslationEngineLabel">Monitor audio translation engine</sys:String>
-    <sys:String x:Key="TextSendTranslationSettings">Main window text input translation</sys:String>
-    <sys:String x:Key="TextSendTranslationDescription">Set up to three dedicated translation targets for the manual text box at the bottom of the main window. This only affects manual text send, not mic or monitor audio.</sys:String>
     <sys:String x:Key="PhotoTranslationSettings">Photo translation</sys:String>
     <sys:String x:Key="PhotoTranslationDescription">Set the result mode and dedicated translation target for VRChat photo OCR. The default target is Chinese.</sys:String>
     <sys:String x:Key="PhotoTranslationModeLabel">Result mode</sys:String>
@@ -198,7 +196,6 @@
     <sys:String x:Key="PhotoTranslationWindowCopy">Copy result</sys:String>
     <sys:String x:Key="PhotoTranslationWindowPrevious">Previous result</sys:String>
     <sys:String x:Key="PhotoTranslationWindowNext">Next result</sys:String>
-    <sys:String x:Key="TextSendTranslationLanguageLabel">Main window input target language</sys:String>
     <sys:String x:Key="TranslationSaveHintPending">Translation settings changed and will be saved when Settings closes or the app exits.</sys:String>
     <sys:String x:Key="TranslationSaveHintIdle">Translation settings save automatically when Settings closes or the app exits; clicking Sync Translation Profile saves immediately.</sys:String>
     <sys:String x:Key="BaseUrlExampleToolTip">For example: http://192.168.2.198:8980/api/ or https://www.voicelinkvr.top/api/</sys:String>
@@ -283,8 +280,8 @@
     <sys:String x:Key="DesktopTranslationEngineDescription">Translates system or in-app audio</sys:String>
     <sys:String x:Key="TranslatorRegionTitle">Non-developer engine region</sys:String>
     <sys:String x:Key="TranslatorRegionDescription">Choosing China mainland can improve connectivity there</sys:String>
-    <sys:String x:Key="MicLanguageChannelTitle">Microphone language channel</sys:String>
-    <sys:String x:Key="MicLanguageChannelDescription">Configure the spoken microphone language and the target languages you want to translate into.</sys:String>
+    <sys:String x:Key="MicLanguageChannelTitle">Microphone and typed text</sys:String>
+    <sys:String x:Key="MicLanguageChannelDescription">Speech and typed text share up to three translation targets. The recognition language applies to the microphone only. Typed text uses automatic language detection.</sys:String>
     <sys:String x:Key="DesktopLanguageChannelTitle">Monitor audio language channel</sys:String>
     <sys:String x:Key="DesktopLanguageChannelDescription">Configure the recognition language for system or app audio and the target languages you want.</sys:String>
     <sys:String x:Key="RecognitionLanguageLabel">Recognition</sys:String>
@@ -666,4 +663,6 @@
     <sys:String x:Key="QuickStartBtnPrev">Back</sys:String>
     <sys:String x:Key="QuickStartBtnNext">Next</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">Finish</sys:String>
+    <sys:String x:Key="QuickMicSourceLanguage">Mic input</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">Translate to</sys:String>
 </ResourceDictionary>

@@ -16,7 +16,7 @@
     <Version>0.7.0.1006</Version>
     <FileVersion>0.7.0.1006</FileVersion>
     <AssemblyVersion>0.7.0.1006</AssemblyVersion>
-    <InformationalVersion>0.7.0-20260622</InformationalVersion>
+    <InformationalVersion>0.7.0-api.4</InformationalVersion>
     <Platforms>AnyCPU;x64</Platforms>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using Serilog;
@@ -34,6 +35,8 @@ namespace VRCLS.Services.Audio
         private int _playbackStarted;
         private bool _stopping;
         private bool _disposed;
+        private sealed record PassthroughRequest(string Mic, string Output);
+        private volatile PassthroughRequest? _requested;
 
         public bool IsRunning { get; private set; }
         public string MicDeviceName => _micDeviceName;
@@ -45,18 +48,31 @@ namespace VRCLS.Services.Audio
             Volatile.Write(ref _volumePermille, (int)Math.Round(clamped * 1000f));
         }
 
-        public void Start(string micDeviceName, string outputDeviceName)
+        public Task SetEnabledAsync(bool enabled, string micDeviceName, string outputDeviceName)
         {
-            var normalizedMic = NormalizeDeviceName(micDeviceName);
-            var normalizedOutput = NormalizeDeviceName(outputDeviceName);
+            // Device initialization can block. Never wait for the audio lock on the UI thread.
+            var request = enabled ? new PassthroughRequest(micDeviceName, outputDeviceName) : null;
+            _requested = request;
+            return Task.Run(() => ApplyState(request));
+        }
 
+        private void ApplyState(PassthroughRequest? request)
+        {
             lock (_lock)
             {
-                if (_disposed)
+                if (_disposed || !ReferenceEquals(request, _requested))
                 {
                     return;
                 }
 
+                if (request == null)
+                {
+                    StopUnsafe();
+                    return;
+                }
+
+                var normalizedMic = NormalizeDeviceName(request.Mic);
+                var normalizedOutput = NormalizeDeviceName(request.Output);
                 if (IsRunning
                     && string.Equals(_micDeviceName, normalizedMic, StringComparison.OrdinalIgnoreCase)
                     && string.Equals(_outputDeviceName, normalizedOutput, StringComparison.OrdinalIgnoreCase))
@@ -96,6 +112,12 @@ namespace VRCLS.Services.Audio
                         PlaybackDesiredLatencyMilliseconds);
                     _waveOut.Init(_bufferedProvider);
 
+                    if (!ReferenceEquals(request, _requested))
+                    {
+                        StopUnsafe();
+                        return;
+                    }
+
                     _capture.DataAvailable += OnCaptureDataAvailable;
                     _capture.RecordingStopped += OnRecordingStopped;
                     _capture.StartRecording();
@@ -121,6 +143,7 @@ namespace VRCLS.Services.Audio
 
         public void Stop()
         {
+            _requested = null;
             lock (_lock)
             {
                 StopUnsafe();
@@ -143,7 +166,7 @@ namespace VRCLS.Services.Audio
 
         private void OnCaptureDataAvailable(object? sender, WaveInEventArgs e)
         {
-            if (e.BytesRecorded <= 0)
+            if (_requested == null || e.BytesRecorded <= 0)
             {
                 return;
             }

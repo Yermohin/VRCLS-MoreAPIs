@@ -261,9 +261,6 @@ namespace VRCLS.UI.ViewModels
         private string _desktopTargetTranslationLanguage = AppConfig.DefaultDesktopTargetTranslationLanguage;
         private string _desktopTargetTranslationLanguage2 = "none";
         private string _desktopTargetTranslationLanguage3 = "none";
-        private string _textSendTargetTranslationLanguage = "en";
-        private string _textSendTargetTranslationLanguage2 = "none";
-        private string _textSendTargetTranslationLanguage3 = "none";
         private string _photoTargetTranslationLanguage = AppConfig.DefaultPhotoTargetTranslationLanguage;
         private string _photoTranslationMode = AppConfig.DefaultPhotoTranslationMode;
         private string _micTranslationServer = "developer";
@@ -312,7 +309,6 @@ namespace VRCLS.UI.ViewModels
         private int _vrcBitmapLedCol = 16;
 
         // TTS设置
-        private bool _enableTts;
         private int _ttsMode;
         private int _ttsEngine;
         private string _ttsProvider = AppConfig.DefaultTtsProvider;
@@ -536,9 +532,6 @@ namespace VRCLS.UI.ViewModels
             nameof(DesktopTargetTranslationLanguage),
             nameof(DesktopTargetTranslationLanguage2),
             nameof(DesktopTargetTranslationLanguage3),
-            nameof(TextSendTargetTranslationLanguage),
-            nameof(TextSendTargetTranslationLanguage2),
-            nameof(TextSendTargetTranslationLanguage3),
             nameof(PhotoTargetTranslationLanguage),
             nameof(PhotoTranslationMode),
             nameof(MicTranslationServer),
@@ -576,7 +569,6 @@ namespace VRCLS.UI.ViewModels
             nameof(VrcBitmapLedColor),
             nameof(VrcBitmapLedRow),
             nameof(VrcBitmapLedCol),
-            nameof(EnableTts),
             nameof(TtsMode),
             nameof(TtsEngine),
             nameof(FlashApiKey),
@@ -2570,9 +2562,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             DesktopTargetTranslationLanguage = _config.ResolvePrimaryTargetLanguage("Desktop");
             DesktopTargetTranslationLanguage2 = _config.ResolveSecondaryTargetLanguage("Desktop");
             DesktopTargetTranslationLanguage3 = _config.ResolveTertiaryTargetLanguage("Desktop");
-            TextSendTargetTranslationLanguage = _config.ResolvePrimaryTargetLanguage("TextSend");
-            TextSendTargetTranslationLanguage2 = _config.ResolveSecondaryTargetLanguage("TextSend");
-            TextSendTargetTranslationLanguage3 = _config.ResolveTertiaryTargetLanguage("TextSend");
             PhotoTargetTranslationLanguage = _config.ResolvePrimaryTargetLanguage("Photo");
             PhotoTranslationMode = AppConfig.NormalizePhotoTranslationMode(_config.PhotoTranslationMode);
             MicTranslationServer = _config.ResolveTranslationEngine("Mic");
@@ -2625,7 +2614,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             VrcBitmapLedCol = _config.VrcBitmapLedCol;
 
             // TTS设置
-            EnableTts = _config.TtsToggle != 0;
             TtsMode = _config.TtsToggle;
             TtsEngine = _config.TtsEngine;
             TtsProvider = _config.TtsProvider;
@@ -2748,7 +2736,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             _isLoadingConfig = true;
             try
             {
-                EnableTts = _config.TtsToggle != 0;
                 TtsMode = _config.TtsToggle;
                 TtsMicPassthroughEnabled = _config.TtsMicPassthroughEnabled;
                 TtsMicPassthroughVolume = _config.TtsMicPassthroughVolume;
@@ -4998,60 +4985,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             }
         }
 
-        public string TextSendTargetTranslationLanguage
-        {
-            get => _textSendTargetTranslationLanguage;
-            set
-            {
-                if (ShouldIgnoreTransientOptionClear(value, _textSendTargetTranslationLanguage))
-                {
-                    return;
-                }
-
-                if (SetField(ref _textSendTargetTranslationLanguage, value))
-                {
-                    _config.TextSendTargetTranslationLanguage = NormalizeLanguageCode(value);
-                    MarkTranslationConfigChanged();
-                }
-            }
-        }
-
-        public string TextSendTargetTranslationLanguage2
-        {
-            get => _textSendTargetTranslationLanguage2;
-            set
-            {
-                if (ShouldIgnoreTransientOptionClear(value, _textSendTargetTranslationLanguage2))
-                {
-                    return;
-                }
-
-                if (SetField(ref _textSendTargetTranslationLanguage2, value))
-                {
-                    _config.TextSendTargetTranslationLanguage2 = NormalizeLanguageCode(value);
-                    MarkTranslationConfigChanged();
-                }
-            }
-        }
-
-        public string TextSendTargetTranslationLanguage3
-        {
-            get => _textSendTargetTranslationLanguage3;
-            set
-            {
-                if (ShouldIgnoreTransientOptionClear(value, _textSendTargetTranslationLanguage3))
-                {
-                    return;
-                }
-
-                if (SetField(ref _textSendTargetTranslationLanguage3, value))
-                {
-                    _config.TextSendTargetTranslationLanguage3 = NormalizeLanguageCode(value);
-                    MarkTranslationConfigChanged();
-                }
-            }
-        }
-
         public string PhotoTargetTranslationLanguage
         {
             get => _photoTargetTranslationLanguage;
@@ -5715,26 +5648,11 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
         // TTS设置
         public bool EnableTts
         {
-            get => _enableTts;
+            get => TtsMode != 0;
             set
             {
-                if (SetField(ref _enableTts, value))
-                {
-                    // 如果开启，默认设置为模式1（翻译模式麦克风）
-                    if (value && _config.TtsToggle == 0)
-                    {
-                        _config.TtsToggle = 1;
-                        TtsMode = 1;
-                        OnPropertyChanged(nameof(TtsMode));
-                    }
-                    // 如果关闭，设置为0
-                    else if (!value)
-                    {
-                        _config.TtsToggle = 0;
-                    }
-
-                    ApplyTtsMicPassthroughStateFromSettings();
-                }
+                if (value != EnableTts)
+                    TtsMode = value ? 1 : 0;
             }
         }
 
@@ -5743,19 +5661,12 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             get => _ttsMode;
             set
             {
-                if (SetField(ref _ttsMode, value))
-                {
-                    _config.TtsToggle = value;
-                    // 更新开关状态
-                    var shouldEnable = value != 0;
-                    if (_enableTts != shouldEnable)
-                    {
-                        _enableTts = shouldEnable;
-                        OnPropertyChanged(nameof(EnableTts));
-                    }
-
-                    ApplyTtsMicPassthroughStateFromSettings();
-                }
+                if (_ttsMode == value) return;
+                var wasEnabled = EnableTts;
+                _config.TtsToggle = _ttsMode = value;
+                OnPropertyChanged();
+                if (wasEnabled != EnableTts)
+                    OnPropertyChanged(nameof(EnableTts));
             }
         }
 
@@ -6460,7 +6371,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             }
         }
 
-        private void ApplyTtsMicPassthroughStateFromSettings()
+        private async void ApplyTtsMicPassthroughStateFromSettings()
         {
             if (_isLoadingConfig)
             {
@@ -6469,12 +6380,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
 
             try
             {
-                if (!_config.TtsMicPassthroughEnabled || _config.TtsToggle == 0)
-                {
-                    _microphonePassthroughService.Stop();
-                    return;
-                }
-
                 _microphonePassthroughService.SetVolume(_config.TtsMicPassthroughVolume);
 
                 var micDevice = string.IsNullOrWhiteSpace(_config.MicName)
@@ -6489,7 +6394,7 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
                     ? MainViewModel.DefaultDeviceConfigValue
                     : _config.TtsOutputName;
 
-                _microphonePassthroughService.Start(micDevice, outputDevice);
+                await _microphonePassthroughService.SetEnabledAsync(_config.TtsMicPassthroughEnabled && EnableTts, micDevice, outputDevice);
             }
             catch (Exception ex)
             {
@@ -8733,9 +8638,6 @@ public void SyncFromMainViewModel(MainViewModel mainViewModel)
             yield return _config.DesktopTargetTranslationLanguage;
             yield return _config.DesktopTargetTranslationLanguage2;
             yield return _config.DesktopTargetTranslationLanguage3;
-            yield return _config.TextSendTargetTranslationLanguage;
-            yield return _config.TextSendTargetTranslationLanguage2;
-            yield return _config.TextSendTargetTranslationLanguage3;
             yield return _config.PhotoTargetTranslationLanguage;
         }
 

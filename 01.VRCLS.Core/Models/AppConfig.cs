@@ -159,15 +159,6 @@ namespace VRCLS.Core.Models
         [JsonPropertyName("desktopTargetTranslationLanguage3")]
         public string DesktopTargetTranslationLanguage3 { get; set; } = string.Empty;
 
-        [JsonPropertyName("textSendTargetTranslationLanguage")]
-        public string TextSendTargetTranslationLanguage { get; set; } = string.Empty;
-
-        [JsonPropertyName("textSendTargetTranslationLanguage2")]
-        public string TextSendTargetTranslationLanguage2 { get; set; } = string.Empty;
-
-        [JsonPropertyName("textSendTargetTranslationLanguage3")]
-        public string TextSendTargetTranslationLanguage3 { get; set; } = string.Empty;
-
         [JsonPropertyName("photoTargetTranslationLanguage")]
         public string PhotoTargetTranslationLanguage { get; set; } = DefaultPhotoTargetTranslationLanguage;
 
@@ -1291,17 +1282,6 @@ namespace VRCLS.Core.Models
                     : photoPreferred;
             }
 
-            if (IsTextSendRoute(routeHint))
-            {
-                var textSendPreferred = NormalizeTranslationLanguage(TextSendTargetTranslationLanguage);
-                if (!string.IsNullOrWhiteSpace(textSendPreferred))
-                {
-                    return textSendPreferred;
-                }
-
-                return NormalizeTranslationLanguage(TargetTranslationLanguage);
-            }
-
             var isDesktopRoute = IsDesktopTranslationRoute(routeHint);
             var preferred = NormalizeTranslationLanguage(isDesktopRoute ? DesktopTargetTranslationLanguage : MicTargetTranslationLanguage);
             if (!string.IsNullOrWhiteSpace(preferred))
@@ -1361,11 +1341,6 @@ namespace VRCLS.Core.Models
                 return string.Empty;
             }
 
-            if (IsTextSendRoute(routeHint))
-            {
-                return NormalizeTranslationLanguage(TextSendTargetTranslationLanguage2);
-            }
-
             var isDesktopRoute = IsDesktopTranslationRoute(routeHint);
             var preferred = NormalizeTranslationLanguage(isDesktopRoute ? DesktopTargetTranslationLanguage2 : MicTargetTranslationLanguage2);
             if (!string.IsNullOrWhiteSpace(preferred))
@@ -1381,11 +1356,6 @@ namespace VRCLS.Core.Models
             if (IsPhotoTranslationRoute(routeHint))
             {
                 return string.Empty;
-            }
-
-            if (IsTextSendRoute(routeHint))
-            {
-                return NormalizeTranslationLanguage(TextSendTargetTranslationLanguage3);
             }
 
             var isDesktopRoute = IsDesktopTranslationRoute(routeHint);
