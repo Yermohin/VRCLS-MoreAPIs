@@ -292,8 +292,8 @@
     <sys:String x:Key="LanguageGroup_Other">其他语言</sys:String>
     <sys:String x:Key="TextSendTargetLanguageTitle">文本发送目标语言</sys:String>
     <sys:String x:Key="TextSendTargetLanguageDescription">对手动发送的文本应用独立的三路翻译目标。</sys:String>
-    <sys:String x:Key="OpenAiConfigTitle">OpenAI 专属配置</sys:String>
-    <sys:String x:Key="OpenAiConfigDescription">仅在任一路翻译使用 OpenAI 或其他兼容 LLM 时显示。</sys:String>
+    <sys:String x:Key="OpenAiConfigTitle">翻译 API 配置</sys:String>
+    <sys:String x:Key="OpenAiConfigDescription">在下方「全局引擎与区域」选择 OpenAI 兼容翻译引擎后，对相应通道生效。</sys:String>
     <sys:String x:Key="OpenAiModelHint">Model Name (如: glm-4-flash)</sys:String>
     <sys:String x:Key="DisplayFilterTitle">显示与过滤</sys:String>
     <sys:String x:Key="DisplayFilterDescription">控制主窗口显示哪些文本，并决定是否过滤 Emoji。</sys:String>
@@ -663,7 +663,8 @@
     <sys:String x:Key="QuickStartBtnPrev">上一步</sys:String>
     <sys:String x:Key="QuickStartBtnNext">下一步</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">完成体验</sys:String>
-    <sys:String x:Key="QuickMicDevice">识别麦克风</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">识别语言</sys:String>
-    <sys:String x:Key="QuickMicTargetTranslationLanguage">翻译语言</sys:String>
+    <sys:String x:Key="QuickMicDevice">输入麦克风</sys:String>
+    <sys:String x:Key="QuickDesktopSourceLanguage">对方说的语言</sys:String>
+    <sys:String x:Key="QuickMicTargetHint">麦克风语音和手动输入的文字共用此翻译目标。</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">我的发言译为</sys:String>
 </ResourceDictionary>

@@ -65,6 +65,7 @@
     <sys:String x:Key="QuickStartStep6Title">設定センター</sys:String>
     <sys:String x:Key="QuickStartStep6Desc">最後に歯車アイコンから、言語、翻訳エンジン、ローカルモデル、VR 連携を設定できます。</sys:String>
     <sys:String x:Key="QuickMicDevice">マイク</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">音声認識</sys:String>
-    <sys:String x:Key="QuickMicTargetTranslationLanguage">翻訳先</sys:String>
+    <sys:String x:Key="QuickDesktopSourceLanguage">相手が話す言語</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">自分の発言の翻訳先</sys:String>
+    <sys:String x:Key="QuickMicTargetHint">マイク音声と入力テキストの翻訳先</sys:String>
 </ResourceDictionary>

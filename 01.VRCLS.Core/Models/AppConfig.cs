@@ -14,6 +14,7 @@ namespace VRCLS.Core.Models
         public AsrProtocol RecognitionProtocol { get; set; }
         public string AsrModel { get; set; } = "";
         public string AsrBaseUrl { get; set; } = "";
+        public string AsrExtraBody { get; set; } = "";
         public const string CustomApiEngine = "asr-api";
 
         public bool UsesAsrApi(string source)

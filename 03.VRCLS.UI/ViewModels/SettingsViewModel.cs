@@ -27,6 +27,7 @@ using VRCLS.Core.Helpers;
 using VRCLS.Core.Interfaces;
 using VRCLS.Core.Models;
 using VRCLS.Services.Audio;
+using VRCLS.Services.Recognition;
 using VRCLS.Services.Tts;
 using VRCLS.UI.Services;
 using VRCLS.UI.Views;
@@ -611,6 +612,7 @@ namespace VRCLS.UI.ViewModels
             nameof(AsrProtocolIndex),
             nameof(AsrModel),
             nameof(AsrBaseUrl),
+            nameof(AsrExtraBody),
             nameof(OpenAiApiKey),
             nameof(OpenAiBaseUrl),
             nameof(OpenAiModel),
@@ -4994,7 +4996,6 @@ namespace VRCLS.UI.ViewModels
                 {
                     _config.TranslateService = normalized;
                     SyncSharedTranslationServer();
-                    OnPropertyChanged(nameof(IsAnyTranslationRouteUsingOpenAi));
                     MarkTranslationConfigChanged();
                 }
             }
@@ -5041,15 +5042,10 @@ namespace VRCLS.UI.ViewModels
                 {
                     _config.TranslateServiceCap = normalized;
                     SyncSharedTranslationServer();
-                    OnPropertyChanged(nameof(IsAnyTranslationRouteUsingOpenAi));
                     MarkTranslationConfigChanged();
                 }
             }
         }
-
-        public bool IsAnyTranslationRouteUsingOpenAi
-            => string.Equals(_micTranslationServer, "openai", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(_desktopTranslationServer, "openai", StringComparison.OrdinalIgnoreCase);
 
         private void SyncSharedTranslationServer()
         {
@@ -7424,6 +7420,34 @@ namespace VRCLS.UI.ViewModels
         {
             get => _config.AsrBaseUrl;
             set { if (_config.AsrBaseUrl != value) { _config.AsrBaseUrl = value; OnPropertyChanged(nameof(AsrBaseUrl)); } }
+        }
+
+        private string? _invalidAsrExtraBody;
+        private string _asrExtraBodyError = string.Empty;
+        public string AsrExtraBodyError
+        {
+            get => _asrExtraBodyError;
+            private set => SetField(ref _asrExtraBodyError, value);
+        }
+
+        public string AsrExtraBody
+        {
+            get => _invalidAsrExtraBody ?? _config.AsrExtraBody;
+            set
+            {
+                try { AsrRequestOptions.Parse(value); }
+                catch (InvalidOperationException ex)
+                {
+                    _invalidAsrExtraBody = value;
+                    AsrExtraBodyError = ex.Message + " 未保存，仍使用上一次的设置。";
+                    return;
+                }
+                _invalidAsrExtraBody = null;
+                AsrExtraBodyError = string.Empty;
+                if (value == _config.AsrExtraBody) return;
+                _config.AsrExtraBody = value ?? string.Empty;
+                OnPropertyChanged();
+            }
         }
 
         public string OpenAiApiKey

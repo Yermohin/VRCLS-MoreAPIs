@@ -41,6 +41,8 @@ namespace VRCLS.Core.Models
         public bool IsFinal { get; set; } = true;
         public float Confidence { get; set; } = 1.0f;
         public string Source { get; set; } = "Mic"; // Mic or Desktop
+        // Display label scoped to this recognition session.
+        public string? SpeakerId { get; set; }
 
         // Segment metadata used to correlate late recognition results with capture timing.
         public long SegmentId { get; set; }

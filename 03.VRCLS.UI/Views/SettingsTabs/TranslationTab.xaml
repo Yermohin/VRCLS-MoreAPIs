@@ -23,7 +23,7 @@
                     MaxWidth="1120">
             <TextBlock Text="识别与翻译"
                        Style="{StaticResource MaterialDesignHeadline5TextBlock}"/>
-            <TextBlock Text="语言通道和 OpenAI 兼容参数都直接显示，不再额外折叠。"
+            <TextBlock Text="配置翻译 API，再选择各通道的引擎和语言。"
                        Margin="0,8,0,22"
                        FontSize="13"
                        Opacity="0.68"
@@ -40,6 +40,70 @@
                            FontSize="13"
                            TextWrapping="Wrap"/>
             </Border>
+
+            <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource OpenAiConfigTitle}"
+                               Style="{StaticResource SettingsSectionTitleTextStyle}"/>
+                    <TextBlock Text="{DynamicResource OpenAiConfigDescription}"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
+
+                    <ComboBox Margin="0,18,0,0"
+                              ItemsSource="{Binding OpenAiPresetNames}"
+                              SelectedValue="{Binding SelectedOpenAiPreset}"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="{DynamicResource OpenAiPresetTemplate}"/>
+
+                    <PasswordBox x:Name="OpenAiApiKeyBox"
+                                 Margin="0,14,0,0"
+                                 LostFocus="OnOpenAiApiKeyLostFocus"
+                                 Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
+                                 materialDesign:TextFieldAssist.HasOutlinedTextField="True"
+                                 materialDesign:HintAssist.Hint="API Key"/>
+
+                    <TextBox Margin="0,14,0,0"
+                             Text="{Binding OpenAiModel, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiModelHint}"/>
+
+                    <TextBox Margin="0,14,0,0"
+                             Text="{Binding OpenAiBaseUrl, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Base URL"/>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding OpenAiTemperature, UpdateSourceTrigger=LostFocus}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 materialDesign:HintAssist.Hint="Temperature (0-2)"/>
+                        <TextBox Grid.Column="2"
+                                 Text="{Binding OpenAiMaxTokens, UpdateSourceTrigger=LostFocus}"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 materialDesign:HintAssist.Hint="Max Tokens"/>
+                    </Grid>
+
+                    <TextBox Margin="0,14,0,0"
+                             Height="82"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding OpenAiExtraBody, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiExtraBodyHint}"/>
+
+                    <TextBox Margin="0,14,0,0"
+                             Height="110"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding OpenAiSystemPrompt, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiSystemPromptHint}"/>
+                </StackPanel>
+            </materialDesign:Card>
 
             <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}">
                 <StackPanel>
@@ -390,71 +454,6 @@
                             </ComboBox.GroupStyle>
                         </ComboBox>
                     </Grid>
-                </StackPanel>
-            </materialDesign:Card>
-
-            <materialDesign:Card Style="{StaticResource SettingsSectionCardStyle}"
-                                 Visibility="{Binding IsAnyTranslationRouteUsingOpenAi, Converter={StaticResource BooleanToVisibilityConverter}}">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource OpenAiConfigTitle}"
-                               Style="{StaticResource SettingsSectionTitleTextStyle}"/>
-                    <TextBlock Text="{DynamicResource OpenAiConfigDescription}"
-                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"/>
-
-                    <ComboBox Margin="0,18,0,0"
-                              ItemsSource="{Binding OpenAiPresetNames}"
-                              SelectedValue="{Binding SelectedOpenAiPreset}"
-                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
-                              materialDesign:HintAssist.Hint="{DynamicResource OpenAiPresetTemplate}"/>
-
-                    <PasswordBox x:Name="OpenAiApiKeyBox"
-                                 Margin="0,14,0,0"
-                                 LostFocus="OnOpenAiApiKeyLostFocus"
-                                 Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"
-                                 materialDesign:TextFieldAssist.HasOutlinedTextField="True"
-                                 materialDesign:HintAssist.Hint="API Key"/>
-
-                    <TextBox Margin="0,14,0,0"
-                             Text="{Binding OpenAiModel, UpdateSourceTrigger=LostFocus}"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiModelHint}"/>
-
-                    <TextBox Margin="0,14,0,0"
-                             Text="{Binding OpenAiBaseUrl, UpdateSourceTrigger=LostFocus}"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="Base URL"/>
-
-                    <Grid Margin="0,14,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding OpenAiTemperature, UpdateSourceTrigger=LostFocus}"
-                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                 materialDesign:HintAssist.Hint="Temperature (0-2)"/>
-                        <TextBox Grid.Column="2"
-                                 Text="{Binding OpenAiMaxTokens, UpdateSourceTrigger=LostFocus}"
-                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                 materialDesign:HintAssist.Hint="Max Tokens"/>
-                    </Grid>
-
-                    <TextBox Margin="0,14,0,0"
-                             Height="82"
-                             AcceptsReturn="True"
-                             VerticalScrollBarVisibility="Auto"
-                             Text="{Binding OpenAiExtraBody, UpdateSourceTrigger=LostFocus}"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiExtraBodyHint}"/>
-
-                    <TextBox Margin="0,14,0,0"
-                             Height="110"
-                             AcceptsReturn="True"
-                             VerticalScrollBarVisibility="Auto"
-                             Text="{Binding OpenAiSystemPrompt, UpdateSourceTrigger=LostFocus}"
-                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                             materialDesign:HintAssist.Hint="{DynamicResource OpenAiSystemPromptHint}"/>
                 </StackPanel>
             </materialDesign:Card>
 

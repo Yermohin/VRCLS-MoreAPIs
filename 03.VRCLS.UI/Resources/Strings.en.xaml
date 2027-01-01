@@ -292,8 +292,8 @@
     <sys:String x:Key="LanguageGroup_Other">Other languages</sys:String>
     <sys:String x:Key="TextSendTargetLanguageTitle">Manual text target language</sys:String>
     <sys:String x:Key="TextSendTargetLanguageDescription">Apply dedicated translation targets to manually sent text.</sys:String>
-    <sys:String x:Key="OpenAiConfigTitle">OpenAI-specific settings</sys:String>
-    <sys:String x:Key="OpenAiConfigDescription">Shown only when any translation route uses OpenAI or another compatible LLM.</sys:String>
+    <sys:String x:Key="OpenAiConfigTitle">Translation API settings</sys:String>
+    <sys:String x:Key="OpenAiConfigDescription">These settings apply to channels using an OpenAI-compatible translation engine below.</sys:String>
     <sys:String x:Key="OpenAiModelHint">Model Name (e.g., glm-4-flash)</sys:String>
     <sys:String x:Key="DisplayFilterTitle">Display and filtering</sys:String>
     <sys:String x:Key="DisplayFilterDescription">Control which text lines appear in the main window and whether emoji are filtered.</sys:String>
@@ -664,6 +664,7 @@
     <sys:String x:Key="QuickStartBtnNext">Next</sys:String>
     <sys:String x:Key="QuickStartBtnFinish">Finish</sys:String>
     <sys:String x:Key="QuickMicDevice">Microphone</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">Speech language</sys:String>
-    <sys:String x:Key="QuickMicTargetTranslationLanguage">Translate to</sys:String>
+    <sys:String x:Key="QuickDesktopSourceLanguage">Their spoken language</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">Translate my words to</sys:String>
+    <sys:String x:Key="QuickMicTargetHint">This target language applies to both my speech and typed messages.</sys:String>
 </ResourceDictionary>

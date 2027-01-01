@@ -151,7 +151,7 @@ public sealed class DashScopeRealtimeService : IRecognitionService, IDisposable
         };
     }
 
-    internal static JsonObject SessionUpdate(string language)
+    internal static JsonObject SessionUpdate(string language, string? extraBody = null)
     {
         var session = new JsonObject
         {
@@ -164,6 +164,7 @@ public sealed class DashScopeRealtimeService : IRecognitionService, IDisposable
         };
         if (language != "auto")
             session["input_audio_transcription"] = new JsonObject { ["language"] = language };
+        AsrRequestOptions.Merge(session, AsrRequestOptions.Parse(extraBody));
         return new JsonObject { ["event_id"] = Id(), ["type"] = "session.update", ["session"] = session };
     }
 
@@ -182,7 +183,7 @@ public sealed class DashScopeRealtimeService : IRecognitionService, IDisposable
             life.CancelAfter(15000);
             await ws.ConnectAsync(Endpoint(config.AsrBaseUrl, config.AsrModel), ct);
             var language = AsrAudio.LanguageCode(config.ResolveSourceLanguage(source));
-            await Send(ws, SessionUpdate(language), ct);
+            await Send(ws, SessionUpdate(language, config.AsrExtraBody), ct);
             while ((await Read(ws, ct))["type"]?.ToString() != "session.updated")
             {
             }

@@ -4,7 +4,7 @@
 
 ## 配置语音识别
 
-在「设置 → 语音识别」中选择接口格式。请按服务商文档选择，模型名称不会自动切换接口或改写地址。
+在「设置 → 语音识别」中按服务商文档选择接口格式。模型名称不会自动切换接口格式。
 
 | 接口格式 | 填写的地址 | 适用服务 |
 | --- | --- | --- |
@@ -15,7 +15,19 @@
 
 普通识别通过本机语音活动检测分句，需要 `pre-models/silero_vad.onnx`。实际转写由所选服务完成。实时识别在监听期间持续发送音频。请仅使用可信服务，并在录制或上传他人语音前获得同意。
 
+### Qwen Audio 4 说话人编号
+
+选择「普通识别 · DashScope ASR」并填写 `qwen-audio-4-asr`。在语音识别的 Extra Body 中填入 `{"diarization_enabled": true}` 开启说话人区分。使用上表的百炼地址时，程序会向同一主机的原生转写接口发送请求，把这些字段放入 `parameters`。留空时不发送额外参数。主窗口在译文前显示 `A：`、`B：` 等说话人标记，复制和朗读时不包含标记。每个通道连续 5 分钟没有有效语音后，下一次对话从 A 重新编号。
+
+识别和翻译的 Extra Body 分开保存。识别选项对使用同一识别 API 的麦克风和监听都生效。其他普通 JSON 接口将选项合并到请求体顶层，Audio Transcriptions 接口将选项作为表单字段，实时接口将选项合并到会话配置。切换模型时请清除不兼容的参数。
+
+新版 Windows 发行包已包含跨片段匹配模型。自行编译时请将 [ONNX 文件](https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx) 放在 `pre-models/wespeaker_en_voxceleb_resnet34_LM.onnx`。该文件由 sherpa-onnx 分发，本项目未修改，原模型为 WeSpeaker 团队的 [WeSpeaker VoxCeleb ResNet34-LM](https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
+
+声音特征只保存在本次识别会话的内存中，麦克风和监听分别编号。短句可以匹配已有字母，但不足 0.7 秒的独立语音不会单独建立新编号。模型缺失、语音过短或匹配不确定时可能显示 `?：`。编号只用于辅助阅读，不能用于确认身份。
+
 ## 配置翻译和监听
+
+主窗口输入框上方的「输入麦克风」选择录音设备，「对方说的语言」指定监听时识别的原文语言，「我的发言译为」设置麦克风和打字共用的第一翻译目标。要修改对方发言的翻译目标，请在设置中调整监听音频的翻译目标。
 
 1. 在「设置 → 翻译」中分别选择麦克风和监听音频的源语言及翻译目标。中文模型选「使用语音识别API配置」。选「自动识别」时由模型判断语言。实际语种支持取决于模型。
 2. 翻译服务选 OpenAI，填写翻译专用密钥、模型名和兼容 Chat Completions 的地址。可用 Extra Body 添加服务商参数。翻译模型也保留了对 `qwen-mt-*` 的适配。

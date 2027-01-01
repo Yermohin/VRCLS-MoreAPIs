@@ -55,6 +55,9 @@
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       <TargetPath>pre-models\silero_vad.onnx</TargetPath>
     </None>
+    <None Include="..\pre-models\wespeaker_en_voxceleb_resnet34_LM.onnx" Link="pre-models\wespeaker_en_voxceleb_resnet34_LM.onnx"
+          Condition="Exists('..\pre-models\wespeaker_en_voxceleb_resnet34_LM.onnx')"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
     <None Include="..\音色.json" Link="data\edge_tts_voices.json" Condition="Exists('..\音色.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <TargetPath>data\edge_tts_voices.json</TargetPath>

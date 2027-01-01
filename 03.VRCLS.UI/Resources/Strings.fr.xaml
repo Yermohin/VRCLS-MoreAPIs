@@ -65,6 +65,7 @@
     <sys:String x:Key="QuickStartStep6Title">Centre de parametres</sys:String>
     <sys:String x:Key="QuickStartStep6Desc">Enfin, cliquez sur l'icone d'engrenage pour configurer les langues, moteurs de traduction, modeles locaux et integrations VR.</sys:String>
     <sys:String x:Key="QuickMicDevice">Microphone</sys:String>
-    <sys:String x:Key="QuickMicSourceLanguage">Langue parlée</sys:String>
-    <sys:String x:Key="QuickMicTargetTranslationLanguage">Traduire en</sys:String>
+    <sys:String x:Key="QuickDesktopSourceLanguage">Langue de l’interlocuteur</sys:String>
+    <sys:String x:Key="QuickMicTargetHint">Cette langue cible s’applique à ma voix et à mes messages écrits.</sys:String>
+    <sys:String x:Key="QuickMicTargetTranslationLanguage">Traduire mes propos en</sys:String>
 </ResourceDictionary>

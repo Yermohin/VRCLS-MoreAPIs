@@ -2759,11 +2759,27 @@ namespace VRCLS.UI.ViewModels
                 _logger.Debug(ex, "Retrying desktop application audio target failed.");
             }
         }
+        // One HTTP result can contain several speakers. Keep their translations in turn order.
+        private readonly SemaphoreSlim _micSpeakerTurns = new(1, 1);
+        private readonly SemaphoreSlim _desktopSpeakerTurns = new(1, 1);
+
+        private async Task HandleSpeakerTurnAsync(TranscriptionResult result, SemaphoreSlim turns)
+        {
+            if (string.IsNullOrEmpty(result.SpeakerId))
+            {
+                await HandleRecognitionResultAsync(result);
+                return;
+            }
+            await turns.WaitAsync();
+            try { await HandleRecognitionResultAsync(result); }
+            finally { turns.Release(); }
+        }
+
         private async void OnMicTextRecognized(object? sender, TranscriptionResult result)
         {
             try
             {
-                await HandleRecognitionResultAsync(result);
+                await HandleSpeakerTurnAsync(result, _micSpeakerTurns);
             }
             catch (Exception ex)
             {
@@ -2775,7 +2791,7 @@ namespace VRCLS.UI.ViewModels
         {
             try
             {
-                await HandleRecognitionResultAsync(result);
+                await HandleSpeakerTurnAsync(result, _desktopSpeakerTurns);
             }
             catch (Exception ex)
             {
@@ -3638,6 +3654,7 @@ namespace VRCLS.UI.ViewModels
                 Translation2 = displayTranslation2,
                 Translation3 = displayTranslation3,
                 StatusTag = string.Equals(resultSource, "Photo", StringComparison.OrdinalIgnoreCase) ? "Photo" : string.Empty,
+                SpeakerPrefix = string.IsNullOrWhiteSpace(result.SpeakerId) ? string.Empty : $"{result.SpeakerId}：",
                 PhotoTranslationMode = result.PhotoTranslationMode ?? string.Empty,
                 PhotoImagePath = photoImagePath,
                 Timestamp = DateTime.Now
@@ -4687,7 +4704,7 @@ namespace VRCLS.UI.ViewModels
         {
             // The input bar remains live when the full settings window is closed.
             if (_settingsWindow == null && e.PropertyName is not (
-                nameof(SettingsViewModel.MicSourceLanguage) or nameof(SettingsViewModel.MicTargetTranslationLanguage)
+                nameof(SettingsViewModel.DesktopSourceLanguage) or nameof(SettingsViewModel.MicTargetTranslationLanguage)
                 or nameof(SettingsViewModel.MicName) or nameof(SettingsViewModel.TtsMode)))
                 return;
 
@@ -4813,15 +4830,18 @@ namespace VRCLS.UI.ViewModels
             {
                 bool apiChanged = e.PropertyName is nameof(SettingsViewModel.AsrApiKey)
                     or nameof(SettingsViewModel.AsrProtocolIndex) or nameof(SettingsViewModel.AsrModel)
-                    or nameof(SettingsViewModel.AsrBaseUrl);
+                    or nameof(SettingsViewModel.AsrBaseUrl)
+                    || (e.PropertyName == nameof(SettingsViewModel.AsrExtraBody) && _config.RecognitionProtocol == AsrProtocol.DashScopeRealtime);
                 if (apiChanged && IsMicListening && _config.UsesAsrApi("Mic")) ToggleMic();
                 if (apiChanged && IsDesktopListening && _config.UsesAsrApi("Desktop")) ToggleDesktop();
                 if (IsMicListening && e.PropertyName == nameof(SettingsViewModel.MicChineseAsrEngine))
                     ToggleMic();
                 if (IsMicListening && e.PropertyName == nameof(SettingsViewModel.MicSourceLanguage))
                     QueuePipelineRestart(restartMic: true, restartDesktop: false);
-                if (IsDesktopListening && e.PropertyName is nameof(SettingsViewModel.DesktopChineseAsrEngine) or nameof(SettingsViewModel.DesktopSourceLanguage))
+                if (IsDesktopListening && e.PropertyName == nameof(SettingsViewModel.DesktopChineseAsrEngine))
                     ToggleDesktop();
+                if (IsDesktopListening && e.PropertyName == nameof(SettingsViewModel.DesktopSourceLanguage))
+                    QueuePipelineRestart(restartMic: false, restartDesktop: true);
             }
             if (e.PropertyName == nameof(SettingsViewModel.UseLocalRecognition))
             {

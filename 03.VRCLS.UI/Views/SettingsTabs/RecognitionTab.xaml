@@ -40,6 +40,17 @@
                     <TextBox Margin="0,14,0,0" Text="{Binding AsrBaseUrl, UpdateSourceTrigger=LostFocus}"
                              Style="{StaticResource MaterialDesignOutlinedTextBox}"
                              materialDesign:HintAssist.Hint="Base URL（https:// 或 wss://）"/>
+                    <TextBox Margin="0,14,0,0" Height="90" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding AsrExtraBody, UpdateSourceTrigger=LostFocus}"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Extra Body（JSON 对象，可留空）"/>
+                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#FFFF827D"
+                               Text="{Binding AsrExtraBodyError}"
+                               Visibility="{Binding AsrExtraBodyError, Converter={StaticResource StringVisibilityConverter}}"/>
+                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"
+                               Style="{StaticResource SettingsSectionDescriptionTextStyle}"
+                                   Text="qwen-audio-4-asr 区分说话人示例：{&quot;diarization_enabled&quot;: true}。连续 5 分钟未识别到语音后，下一段从 A 重新编号。"/>
                 </StackPanel>
             </materialDesign:Card>
 

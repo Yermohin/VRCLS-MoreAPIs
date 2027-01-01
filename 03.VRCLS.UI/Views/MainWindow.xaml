@@ -559,12 +559,17 @@
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="3" CornerRadius="1.5" Margin="0,4,10,4"
                                         VerticalAlignment="Stretch"
                                         Background="{Binding Source, Converter={StaticResource SourceToColorConverter}}"/>
-                                <StackPanel Grid.Column="1">
+                                <TextBlock Grid.Column="1" Text="{Binding SpeakerPrefix}"
+                                           Visibility="{Binding SpeakerPrefix, Converter={StaticResource StringVisibilityConverter}}"
+                                           Foreground="#B9D9FF" FontSize="16" FontWeight="SemiBold"
+                                           LineHeight="26" VerticalAlignment="Top"/>
+                                <StackPanel Grid.Column="2">
                                     <Border Background="#CC1E3A8A"
                                             BorderBrush="#995B9BFF"
                                             BorderThickness="1"
@@ -682,15 +687,19 @@
                                   SelectedItem="{Binding MicName, Mode=TwoWay}"
                                   ToolTip="{Binding SelectedItem, RelativeSource={RelativeSource Self}}"/>
                         <ComboBox Grid.Column="1" Style="{StaticResource QuickLanguage}"
-                                  materialDesign:HintAssist.Hint="{DynamicResource QuickMicSourceLanguage}"
-                                  AutomationProperties.Name="{DynamicResource QuickMicSourceLanguage}"
-                                  ItemsSource="{Binding MicSourceLanguages}"
-                                  SelectedValue="{Binding MicSourceLanguage, Mode=TwoWay}"/>
+                                  materialDesign:HintAssist.Hint="{DynamicResource QuickDesktopSourceLanguage}"
+                                  AutomationProperties.Name="{DynamicResource QuickDesktopSourceLanguage}"
+                                  ItemsSource="{Binding SourceLanguages}"
+                                  SelectedValue="{Binding DesktopSourceLanguage, Mode=TwoWay}"/>
                         <ComboBox Grid.Column="2" Style="{StaticResource QuickLanguage}"
                                   materialDesign:HintAssist.Hint="{DynamicResource QuickMicTargetTranslationLanguage}"
                                   AutomationProperties.Name="{DynamicResource QuickMicTargetTranslationLanguage}"
                                   ItemsSource="{Binding TargetLanguages}"
-                                  SelectedValue="{Binding MicTargetTranslationLanguage, Mode=TwoWay}"/>
+                                  SelectedValue="{Binding MicTargetTranslationLanguage, Mode=TwoWay}">
+                            <ComboBox.ToolTip>
+                                <ToolTip Content="{DynamicResource QuickMicTargetHint}"/>
+                            </ComboBox.ToolTip>
+                        </ComboBox>
                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{DynamicResource '启用 TTS 播报'}">
                             <TextBlock Text="TTS" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <ToggleButton IsChecked="{Binding EnableTts, Mode=TwoWay}"

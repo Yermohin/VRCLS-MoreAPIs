@@ -25,6 +25,7 @@ namespace VRCLS.UI.ViewModels
         }
 
         public bool OriginalInTranslation1 { get; init; }
+        public string SpeakerPrefix { get; init; } = string.Empty;
 
         public string Original
         {
