@@ -34,6 +34,7 @@ Console.WriteLine("Shared mic and manual translation targets passed");
 
 await FlashSmoke.RunAsync();
 await AsrOptionsSmoke.RunAsync();
+await AsrRecoverySmoke.RunAsync();
 
 foreach (var protocol in new[] { AsrProtocol.Transcriptions, AsrProtocol.AudioChat, AsrProtocol.DashScopeFile })
 foreach (var channel in new[] { "Mic", "Desktop" })

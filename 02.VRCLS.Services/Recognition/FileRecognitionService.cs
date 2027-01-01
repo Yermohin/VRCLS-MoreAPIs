@@ -42,7 +42,9 @@ public sealed class FileRecognitionService : IRecognitionService, IDisposable
         lock (gate)
         {
             if (queue != null) return;
-            var q = Channel.CreateBounded<Segment>(8);
+            var q = Channel.CreateBounded<Segment>(
+                new BoundedChannelOptions(8) { FullMode = BoundedChannelFullMode.DropOldest },
+                _ => Serilog.Log.Warning("[{Source}] 识别积压，跳过最早的待处理语音", source));
             var cts = new CancellationTokenSource();
             queue = q;
             life = cts;
@@ -58,8 +60,7 @@ public sealed class FileRecognitionService : IRecognitionService, IDisposable
             if (queue == null) return;
             var start = info?.CapturedAtUtc ?? DateTime.MinValue;
             if (start == DateTime.MinValue) start = DateTime.UtcNow.AddSeconds(-data.Length / 16000d);
-            if (!queue.Writer.TryWrite(new Segment(AsrAudio.Pcm(data), info, start)))
-                queue.Writer.TryComplete(new InvalidOperationException("识别队列积压，请检查网络"));
+            queue.Writer.TryWrite(new Segment(AsrAudio.Pcm(data), info, start));
         }
     }
     public void FinishSegment() { }
@@ -206,9 +207,50 @@ public sealed class FileRecognitionService : IRecognitionService, IDisposable
         yield return new SpeakerTurn(result.GetValue<string>().Trim(), null);
     }
 
+    private sealed class SegmentFailure(string reason) : Exception(reason);
+
+    private static string ErrorCode(string body)
+    {
+        // Never log the response body: it can contain speech, prompts or credentials.
+        try
+        {
+            var json = JsonNode.Parse(body) as JsonObject;
+            var code = (json?["code"] ?? (json?["error"] as JsonObject)?["code"])?.ToString();
+            if (code is { Length: > 0 and <= 64 } && !code.StartsWith("sk-", StringComparison.OrdinalIgnoreCase)
+                && code.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-'))
+                return " (" + code + ")";
+        }
+        catch (System.Text.Json.JsonException) { }
+        return "";
+    }
+
+    private async Task<JsonNode?> SendSegmentAsync(Func<HttpRequestMessage> create, CancellationToken token)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            using var req = create();
+            using var res = await client.SendAsync(req, token);
+            var body = await res.Content.ReadAsStringAsync(token);
+            if (res.IsSuccessStatusCode) return JsonNode.Parse(body);
+            var status = (int)res.StatusCode;
+            var reason = $"HTTP {status}" + ErrorCode(body);
+            if (attempt == 0 && status is 500 or 502 or 503 or 504 && res.Headers.RetryAfter == null)
+            {
+                Serilog.Log.Warning("[{Source}] {Reason}，1 秒后重试一次", source, reason);
+                await Task.Delay(1000, token);
+                continue;
+            }
+            if (status is 400 or 408 or 413 or 422 or >= 500 and <= 599)
+                throw new SegmentFailure(reason);
+            throw new InvalidOperationException(reason);
+        }
+    }
+
     private async Task RunAsync(Channel<Segment> q, CancellationTokenSource cts)
     {
         var token = cts.Token;
+        const int failureLimit = 3;
+        int failures = 0;
         using var speakers = new SessionSpeakers();
         try
         {
@@ -222,16 +264,41 @@ public sealed class FileRecognitionService : IRecognitionService, IDisposable
                 var lang = AsrAudio.LanguageCode(config.ResolveSourceLanguage(source));
                 var protocol = config.RecognitionProtocol;
                 var qwen4 = protocol == AsrProtocol.DashScopeFile && model == "qwen-audio-4-asr";
-                using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint(config.AsrBaseUrl, protocol, qwen4));
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+                var endpoint = Endpoint(config.AsrBaseUrl, protocol, qwen4);
                 var extra = AsrRequestOptions.Parse(config.AsrExtraBody);
                 var diarize = qwen4 && extra["diarization_enabled"]?.GetValue<bool>() == true;
-                req.Content = BuildContent(protocol, model, lang, Wave(segment.Pcm), qwen4, extra);
-                using var res = await client.SendAsync(req, token);
-                if (!res.IsSuccessStatusCode) throw new InvalidOperationException($"HTTP {(int)res.StatusCode}");
-                var json = JsonNode.Parse(await res.Content.ReadAsStringAsync(token));
-                var turns = ReadResults(json, protocol, qwen4);
-                if (diarize) turns = speakers.Resolve(turns.ToArray(), segment.Pcm, segment.StartUtc);
+                var wave = Wave(segment.Pcm);
+                HttpRequestMessage CreateRequest() => new(HttpMethod.Post, endpoint)
+                {
+                    Headers = { Authorization = new AuthenticationHeaderValue("Bearer", key) },
+                    Content = BuildContent(protocol, model, lang, wave, qwen4, extra)
+                };
+                SpeakerTurn[] results;
+                try
+                {
+                    var json = await SendSegmentAsync(CreateRequest, token);
+                    results = ReadResults(json, protocol, qwen4).ToArray();
+                    failures = 0;
+                }
+                catch (Exception ex) when (!token.IsCancellationRequested &&
+                    ex is SegmentFailure or HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
+                {
+                    var detail = ex switch
+                    {
+                        SegmentFailure => ex.Message,
+                        OperationCanceledException => "识别请求超时",
+                        HttpRequestException => "识别网络请求失败",
+                        _ => "识别响应不是有效 JSON"
+                    };
+                    failures++;
+                    Serilog.Log.Warning("[{Source}] {Detail}，跳过 {DurationMs} ms 语音，连续失败 {Failures} 次",
+                        source, detail, segment.Pcm.Length / 32, failures);
+                    if (failures >= failureLimit)
+                        throw new InvalidOperationException($"连续 {failures} 段识别失败，{detail}");
+                    continue;
+                }
+                IEnumerable<SpeakerTurn> turns = results;
+                if (diarize) turns = speakers.Resolve(results, segment.Pcm, segment.StartUtc);
                 else speakers.Reset();
                 foreach (var turn in turns)
                 {

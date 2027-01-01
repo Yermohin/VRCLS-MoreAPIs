@@ -44,6 +44,7 @@ namespace VRCLS.UI.Views
                 _config.OverlayWidth,
                 _config.OverlayHeight);
             InitializeComponent();
+            _ = new ImeCandidateMirror(ManualInput, ImeCandidates);
             Logger.Information("MainWindow InitializeComponent completed. elapsedMilliseconds={ElapsedMilliseconds}", _windowStartupStopwatch.ElapsedMilliseconds);
             Loaded += OnWindowLoaded;
             ContentRendered += OnWindowContentRendered;

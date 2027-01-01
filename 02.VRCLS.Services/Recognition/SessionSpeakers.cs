@@ -67,7 +67,7 @@ internal sealed class SessionSpeakers : IDisposable
     {
         if (!turns.Any(t => !string.IsNullOrWhiteSpace(t.Text))) return turns;
         // Use capture times so a slow HTTP response never splits a conversation.
-        if (lastSpeechEndUtc is DateTime endUtc && startUtc - endUtc >= TimeSpan.FromMinutes(5))
+        if (lastSpeechEndUtc is DateTime endUtc && startUtc - endUtc >= TimeSpan.FromMinutes(2))
             Reset();
         lastSpeechEndUtc = startUtc.AddSeconds(pcm.Length / (2d * Rate));
         var keys = turns.Select(t => t.Speaker).OfType<string>().Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToArray();

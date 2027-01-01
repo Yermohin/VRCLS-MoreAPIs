@@ -657,6 +657,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Grid DataContext="{Binding QuickSettings}" Margin="4,0,0,5">
                         <Grid.Resources>
@@ -707,7 +708,10 @@
                                           Style="{StaticResource MaterialDesignSwitchToggleButton}"/>
                         </StackPanel>
                     </Grid>
-                    <Grid Grid.Row="1">
+                    <TextBlock Grid.Row="1" x:Name="ImeCandidates" Visibility="Collapsed" IsHitTestVisible="False"
+                                   Background="#152439" Foreground="White" Padding="8,4" Margin="0,0,0,5"
+                                   FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -722,7 +726,7 @@
                             <materialDesign:PackIcon Kind="ContentPaste" Width="16" Height="16" Foreground="#FFFFFF"/>
                         </Button>
 
-                        <TextBox Grid.Column="1"
+                        <TextBox x:Name="ManualInput" Grid.Column="1"
                                  Text="{Binding ManualInputText, UpdateSourceTrigger=PropertyChanged}"
                                  materialDesign:HintAssist.Hint="{DynamicResource '输入文字并发送 OSC 翻译'}"
                                  Foreground="#FFFFFF"
