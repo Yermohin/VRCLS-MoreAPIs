@@ -19,12 +19,6 @@
 
     <Window.Resources>
         <SolidColorBrush x:Key="QuickSelected" Color="#666666"/>
-        <Style x:Key="QuickSurface" TargetType="Border">
-            <Setter Property="Background" Value="#323232"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="TextElement.FontSize" Value="13"/>
-            <Setter Property="TextElement.Foreground" Value="White"/>
-        </Style>
         <Style x:Key="QuickChoice" TargetType="CheckBox">
             <Setter Property="Template">
                 <Setter.Value>
@@ -148,15 +142,15 @@
     </Window.Resources>
 
     <!-- 主容器 -->
-    <Border CornerRadius="8"
-            BorderThickness="1"
-            BorderBrush="#44FFFFFF"
-            Background="{Binding MainWindowBackgroundBrush}">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="Black" Opacity="0.5"/>
-        </Border.Effect>
-
-        <Grid x:Name="MainLayoutRoot">
+    <Grid>
+        <!-- Keep the window shadow independent of the frequently changing text. -->
+        <Border CornerRadius="8" BorderThickness="1" BorderBrush="#44FFFFFF"
+                Background="{Binding MainWindowBackgroundBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="Black" Opacity="0.5"/>
+            </Border.Effect>
+        </Border>
+        <Grid x:Name="MainLayoutRoot" Margin="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -776,7 +770,7 @@
                                   Focusable="False" Margin="0,0,0,5">
                         <ItemsControl.Template>
                             <ControlTemplate TargetType="ItemsControl">
-                                <Border Style="{StaticResource QuickSurface}" Padding="4">
+                                <Border Padding="4">
                                     <ItemsPresenter/>
                                 </Border>
                             </ControlTemplate>
@@ -786,13 +780,26 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Candidate" MinHeight="32" Padding="12,0">
-                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="13"
-                                               TextWrapping="Wrap" Effect="{x:Null}"/>
+                                <Border x:Name="Candidate" Padding="7,2" Margin="1"
+                                        BorderThickness="1" BorderBrush="Transparent" CornerRadius="6">
+                                    <DockPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="Number" Text="{Binding Number}" VerticalAlignment="Center"
+                                                   FontSize="13" FontWeight="SemiBold" Foreground="#CCFFFFFF"
+                                                   Margin="0,0,5,0" Effect="{x:Null}"/>
+                                        <TextBlock Text="{Binding Word}" VerticalAlignment="Center"
+                                                   FontSize="18" FontWeight="Bold" Foreground="White"
+                                                   TextWrapping="Wrap" LineHeight="26"
+                                                   Effect="{StaticResource SubtitleShadow}"/>
+                                    </DockPanel>
                                 </Border>
                                 <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Word}" Value="{x:Null}">
+                                        <Setter TargetName="Candidate" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding Selected}" Value="True">
-                                        <Setter TargetName="Candidate" Property="Background" Value="{StaticResource QuickSelected}"/>
+                                        <Setter TargetName="Candidate" Property="Background" Value="#38FFFFFF"/>
+                                        <Setter TargetName="Candidate" Property="BorderBrush" Value="#99FFFFFF"/>
+                                        <Setter TargetName="Number" Property="Foreground" Value="White"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -1112,6 +1119,6 @@
                     </Border>
                 </StackPanel>
             </Grid>
-</Grid>
-    </Border>
+        </Grid>
+    </Grid>
 </Window>

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,7 +13,35 @@ internal sealed class ImeCandidateMirror : IUiElementSink
 {
     private readonly TextBox input;
     private readonly ItemsControl bar;
-    internal sealed record Candidate(string Label, bool Selected);
+    private const int MaxVisible = 10;
+    private readonly Candidate[] slots = new Candidate[MaxVisible];
+    private readonly uint[] starts = new uint[4096];
+    private readonly string?[] words = new string?[MaxVisible];
+    private int selectedSlot = -1;
+    private int visibleCount;
+    private bool pending;
+
+    internal sealed class Candidate(int number) : INotifyPropertyChanged
+    {
+        public int Number { get; } = number;
+        public string? Word { get; private set; }
+        public bool Selected { get; private set; }
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public void Set(string? word, bool selected)
+        {
+            if (Word != word)
+            {
+                Word = word;
+                PropertyChanged?.Invoke(this, new(nameof(Word)));
+            }
+            if (Selected != selected)
+            {
+                Selected = selected;
+                PropertyChanged?.Invoke(this, new(nameof(Selected)));
+            }
+        }
+    }
     private ISource? source;
     private IElementManager? manager;
     private uint cookie;
@@ -22,6 +51,9 @@ internal sealed class ImeCandidateMirror : IUiElementSink
     {
         this.input = input;
         this.bar = bar;
+        for (int i = 0; i < slots.Length; i++)
+            slots[i] = new Candidate((i + 1) % 10);
+        bar.ItemsSource = slots;
         input.GotKeyboardFocus += (_, _) => input.Dispatcher.BeginInvoke(DispatcherPriority.Input, Attach);
         input.LostKeyboardFocus += (_, _) => Detach();
         input.Unloaded += (_, _) => Detach();
@@ -55,8 +87,27 @@ internal sealed class ImeCandidateMirror : IUiElementSink
     private void Clear()
     {
         current = null;
-        bar.Items.Clear();
-        bar.Visibility = Visibility.Collapsed;
+        QueuePage(0, -1);
+    }
+
+    // TSF may send End/Begin/Update in one keystroke. Keep just the latest
+    // snapshot and update existing controls once, outside the COM callback.
+    private void QueuePage(int count, int selected)
+    {
+        Array.Clear(words, count, words.Length - count);
+        visibleCount = count;
+        selectedSlot = selected;
+        if (pending) return;
+        pending = true;
+        bar.Dispatcher.BeginInvoke(DispatcherPriority.Render, ApplyPage);
+    }
+
+    private void ApplyPage()
+    {
+        pending = false;
+        for (int i = 0; i < slots.Length; i++)
+            slots[i].Set(words[i], i == selectedSlot);
+        bar.Visibility = visibleCount > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void BeginUIElement(uint id, out int show)
@@ -82,24 +133,23 @@ internal sealed class ImeCandidateMirror : IUiElementSink
             if (element is not ICandidateList list) return;
             current = id;
             list.GetCount(out uint count);
-            if (count == 0) { bar.Visibility = Visibility.Collapsed; return; }
+            if (count == 0) { QueuePage(0, -1); return; }
             list.GetCurrentPage(out uint page);
             // Only the current and following page boundaries are needed.
-            var starts = new uint[Math.Min(count, 4096u)];
-            list.GetPageIndex(starts, (uint)starts.Length, out uint pages);
+            list.GetPageIndex(starts, Math.Min(count, (uint)starts.Length), out uint pages);
             if (pages == 0) page = 0;
             if (page >= starts.Length || (pages != 0 && page >= pages)) { Clear(); return; }
-            uint first = starts[page];
+            uint first = pages == 0 ? 0 : starts[page];
             uint end = page + 1 < pages && page + 1 < starts.Length ? starts[page + 1] : count;
             if (first >= end || end > count) { Clear(); return; }
             if (list.GetSelection(out uint selected) != 0) selected = uint.MaxValue;
-            bar.Items.Clear();
-            for (uint i = first; i < end && i - first < 10; i++)
+            int length = (int)Math.Min(end - first, MaxVisible);
+            for (int i = 0; i < length; i++)
             {
-                list.GetString(i, out string word);
-                bar.Items.Add(new Candidate($"{(i - first + 1) % 10}.\u00a0{word}", i == selected));
+                list.GetString(first + (uint)i, out string word);
+                words[i] = word;
             }
-            bar.Visibility = Visibility.Visible;
+            QueuePage(length, selected >= first && selected < end ? (int)(selected - first) : -1);
         }
         catch (COMException)
         {

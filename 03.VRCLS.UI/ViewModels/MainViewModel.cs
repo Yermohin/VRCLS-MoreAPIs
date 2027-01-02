@@ -5829,7 +5829,8 @@ namespace VRCLS.UI.ViewModels
             get => _manualInputText;
             set
             {
-                if (SetField(ref _manualInputText, value))
+                var wasEmpty = string.IsNullOrWhiteSpace(_manualInputText);
+                if (SetField(ref _manualInputText, value) && wasEmpty != string.IsNullOrWhiteSpace(value))
                 {
                     CommandManager.InvalidateRequerySuggested();
                 }
