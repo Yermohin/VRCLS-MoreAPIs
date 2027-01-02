@@ -4705,7 +4705,8 @@ namespace VRCLS.UI.ViewModels
             // The input bar remains live when the full settings window is closed.
             if (_settingsWindow == null && e.PropertyName is not (
                 nameof(SettingsViewModel.DesktopSourceLanguage) or nameof(SettingsViewModel.MicTargetTranslationLanguage)
-                or nameof(SettingsViewModel.MicName) or nameof(SettingsViewModel.TtsMode)))
+                or nameof(SettingsViewModel.MicName) or nameof(SettingsViewModel.TtsMode)
+                or nameof(SettingsViewModel.MicTtsSpeakMask) or nameof(SettingsViewModel.DesktopTtsSpeakMask)))
                 return;
 
             var settingsViewModel = sender as SettingsViewModel;

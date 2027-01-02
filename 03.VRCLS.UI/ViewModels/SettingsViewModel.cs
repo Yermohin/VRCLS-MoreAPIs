@@ -1742,6 +1742,7 @@ namespace VRCLS.UI.ViewModels
 
         private void RefreshLocalizedOptionCollections()
         {
+            OnPropertyChanged(nameof(QuickTtsSummary));
             RefreshActivationMethodOptions();
             RefreshTranslatorRegionOptions();
             RefreshUiLanguageOptions();
@@ -5619,7 +5620,10 @@ namespace VRCLS.UI.ViewModels
                 _config.TtsToggle = _ttsMode = value;
                 OnPropertyChanged();
                 if (wasEnabled != EnableTts)
+                {
                     OnPropertyChanged(nameof(EnableTts));
+                    RefreshQuickTts();
+                }
             }
         }
 
@@ -6702,6 +6706,64 @@ namespace VRCLS.UI.ViewModels
             }
         }
 
+        public string QuickTtsSummary
+        {
+            get
+            {
+                if (!EnableTts || ((MicTtsSpeakMask | DesktopTtsSpeakMask) & 15) == 0)
+                    return GetUiString("QuickTtsOff", "关闭");
+
+                string Describe(int mask)
+                {
+                    var parts = new List<string>();
+                    if ((mask & 1) != 0) parts.Add(GetUiString("原文", "原文"));
+                    var targets = Enumerable.Range(1, 3).Where(i => (mask & (1 << i)) != 0);
+                    if ((mask & 14) != 0)
+                        parts.Add(GetUiString("QuickTtsTranslation", "译文") + string.Join("/", targets));
+                    return string.Join("+", parts);
+                }
+
+                var mic = Describe(MicTtsSpeakMask);
+                var desktop = Describe(DesktopTtsSpeakMask);
+                return mic.Length == 0 || desktop.Length == 0 ? mic + desktop : mic + " | " + desktop;
+            }
+        }
+
+        // A disabled legacy configuration may retain old choices. Start a new selection
+        // from empty so the first click only enables the requested item.
+        private void SetQuickTts(bool desktop, int bit, bool selected)
+        {
+            int mic = EnableTts ? MicTtsSpeakMask : 0;
+            int monitor = EnableTts ? DesktopTtsSpeakMask : 0;
+            if (desktop) monitor = SetMaskBit(monitor, bit, selected);
+            else mic = SetMaskBit(mic, bit, selected);
+            MicTtsSpeakMask = mic;
+            DesktopTtsSpeakMask = monitor;
+            EnableTts = (mic | monitor) != 0;
+        }
+
+        private void RefreshQuickTts()
+        {
+            OnPropertyChanged(nameof(QuickTtsSummary));
+            OnPropertyChanged(nameof(QuickMicTtsSpeakOriginal));
+            OnPropertyChanged(nameof(QuickMicTtsSpeakTranslation1));
+            OnPropertyChanged(nameof(QuickMicTtsSpeakTranslation2));
+            OnPropertyChanged(nameof(QuickMicTtsSpeakTranslation3));
+            OnPropertyChanged(nameof(QuickDesktopTtsSpeakOriginal));
+            OnPropertyChanged(nameof(QuickDesktopTtsSpeakTranslation1));
+            OnPropertyChanged(nameof(QuickDesktopTtsSpeakTranslation2));
+            OnPropertyChanged(nameof(QuickDesktopTtsSpeakTranslation3));
+        }
+
+        public bool QuickMicTtsSpeakOriginal { get => EnableTts && MicTtsSpeakOriginal; set => SetQuickTts(false, 1, value); }
+        public bool QuickMicTtsSpeakTranslation1 { get => EnableTts && MicTtsSpeakTranslation1; set => SetQuickTts(false, 2, value); }
+        public bool QuickMicTtsSpeakTranslation2 { get => EnableTts && MicTtsSpeakTranslation2; set => SetQuickTts(false, 4, value); }
+        public bool QuickMicTtsSpeakTranslation3 { get => EnableTts && MicTtsSpeakTranslation3; set => SetQuickTts(false, 8, value); }
+        public bool QuickDesktopTtsSpeakOriginal { get => EnableTts && DesktopTtsSpeakOriginal; set => SetQuickTts(true, 1, value); }
+        public bool QuickDesktopTtsSpeakTranslation1 { get => EnableTts && DesktopTtsSpeakTranslation1; set => SetQuickTts(true, 2, value); }
+        public bool QuickDesktopTtsSpeakTranslation2 { get => EnableTts && DesktopTtsSpeakTranslation2; set => SetQuickTts(true, 4, value); }
+        public bool QuickDesktopTtsSpeakTranslation3 { get => EnableTts && DesktopTtsSpeakTranslation3; set => SetQuickTts(true, 8, value); }
+
         public int MicTtsSpeakMask
         {
             get => _micTtsSpeakMask;
@@ -6710,6 +6772,7 @@ namespace VRCLS.UI.ViewModels
                 if (SetField(ref _micTtsSpeakMask, value))
                 {
                     _config.MicTtsSpeakMask = value;
+                    RefreshQuickTts();
                     OnPropertyChanged(nameof(MicTtsSpeakOriginal));
                     OnPropertyChanged(nameof(MicTtsSpeakTranslation1));
                     OnPropertyChanged(nameof(MicTtsSpeakTranslation2));
@@ -6726,6 +6789,7 @@ namespace VRCLS.UI.ViewModels
                 if (SetField(ref _desktopTtsSpeakMask, value))
                 {
                     _config.DesktopTtsSpeakMask = value;
+                    RefreshQuickTts();
                     OnPropertyChanged(nameof(DesktopTtsSpeakOriginal));
                     OnPropertyChanged(nameof(DesktopTtsSpeakTranslation1));
                     OnPropertyChanged(nameof(DesktopTtsSpeakTranslation2));

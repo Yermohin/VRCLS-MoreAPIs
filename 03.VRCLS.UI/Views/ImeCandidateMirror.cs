@@ -2,8 +2,6 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace VRCLS.UI.Views;
@@ -13,13 +11,14 @@ namespace VRCLS.UI.Views;
 internal sealed class ImeCandidateMirror : IUiElementSink
 {
     private readonly TextBox input;
-    private readonly TextBlock bar;
+    private readonly ItemsControl bar;
+    internal sealed record Candidate(string Label, bool Selected);
     private ISource? source;
     private IElementManager? manager;
     private uint cookie;
     private uint? current;
 
-    internal ImeCandidateMirror(TextBox input, TextBlock bar)
+    internal ImeCandidateMirror(TextBox input, ItemsControl bar)
     {
         this.input = input;
         this.bar = bar;
@@ -56,7 +55,7 @@ internal sealed class ImeCandidateMirror : IUiElementSink
     private void Clear()
     {
         current = null;
-        bar.Inlines.Clear();
+        bar.Items.Clear();
         bar.Visibility = Visibility.Collapsed;
     }
 
@@ -94,13 +93,11 @@ internal sealed class ImeCandidateMirror : IUiElementSink
             uint end = page + 1 < pages && page + 1 < starts.Length ? starts[page + 1] : count;
             if (first >= end || end > count) { Clear(); return; }
             if (list.GetSelection(out uint selected) != 0) selected = uint.MaxValue;
-            bar.Inlines.Clear();
+            bar.Items.Clear();
             for (uint i = first; i < end && i - first < 10; i++)
             {
                 list.GetString(i, out string word);
-                var run = new Run($"{(i - first + 1) % 10}.\u00a0{word}   ");
-                if (i == selected) run.Foreground = Brushes.Aquamarine;
-                bar.Inlines.Add(run);
+                bar.Items.Add(new Candidate($"{(i - first + 1) % 10}.\u00a0{word}", i == selected));
             }
             bar.Visibility = Visibility.Visible;
         }

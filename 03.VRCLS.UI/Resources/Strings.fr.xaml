@@ -66,6 +66,14 @@
     <sys:String x:Key="QuickStartStep6Desc">Enfin, cliquez sur l'icone d'engrenage pour configurer les langues, moteurs de traduction, modeles locaux et integrations VR.</sys:String>
     <sys:String x:Key="QuickMicDevice">Microphone</sys:String>
     <sys:String x:Key="QuickDesktopSourceLanguage">Langue de l’interlocuteur</sys:String>
-    <sys:String x:Key="QuickMicTargetHint">Cette langue cible s’applique à ma voix et à mes messages écrits.</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">Traduire mes propos en</sys:String>
+    <sys:String x:Key="启用 TTS 播报">Activer la lecture TTS</sys:String>
+    <sys:String x:Key="MicLanguageChannelTitle">Micro et saisie de texte</sys:String>
+    <sys:String x:Key="监听音频">Audio écouté</sys:String>
+    <sys:String x:Key="原文">Original</sys:String>
+    <sys:String x:Key="译文1">Traduction 1</sys:String>
+    <sys:String x:Key="译文2">Traduction 2</sys:String>
+    <sys:String x:Key="译文3">Traduction 3</sys:String>
+    <sys:String x:Key="QuickTtsOff">Désactivé</sys:String>
+    <sys:String x:Key="QuickTtsTranslation" xml:space="preserve">Traduction </sys:String>
 </ResourceDictionary>

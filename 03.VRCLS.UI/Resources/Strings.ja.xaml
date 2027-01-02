@@ -67,5 +67,13 @@
     <sys:String x:Key="QuickMicDevice">マイク</sys:String>
     <sys:String x:Key="QuickDesktopSourceLanguage">相手が話す言語</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">自分の発言の翻訳先</sys:String>
-    <sys:String x:Key="QuickMicTargetHint">マイク音声と入力テキストの翻訳先</sys:String>
+    <sys:String x:Key="启用 TTS 播报">TTS 読み上げ</sys:String>
+    <sys:String x:Key="MicLanguageChannelTitle">マイクとテキスト入力</sys:String>
+    <sys:String x:Key="监听音频">相手の音声</sys:String>
+    <sys:String x:Key="原文">原文</sys:String>
+    <sys:String x:Key="译文1">訳文1</sys:String>
+    <sys:String x:Key="译文2">訳文2</sys:String>
+    <sys:String x:Key="译文3">訳文3</sys:String>
+    <sys:String x:Key="QuickTtsOff">オフ</sys:String>
+    <sys:String x:Key="QuickTtsTranslation" xml:space="preserve">訳文</sys:String>
 </ResourceDictionary>

@@ -66,6 +66,14 @@
     <sys:String x:Key="QuickStartStep6Desc">Наконец, нажмите значок шестеренки, чтобы настроить языки, движки перевода, локальные модели и интеграцию VR.</sys:String>
     <sys:String x:Key="QuickMicDevice">Микрофон</sys:String>
     <sys:String x:Key="QuickDesktopSourceLanguage">Язык собеседника</sys:String>
-    <sys:String x:Key="QuickMicTargetHint">На этот язык переводятся моя речь и введённый текст.</sys:String>
     <sys:String x:Key="QuickMicTargetTranslationLanguage">Перевод моей речи</sys:String>
+    <sys:String x:Key="启用 TTS 播报">Включить озвучку</sys:String>
+    <sys:String x:Key="MicLanguageChannelTitle">Микрофон и ввод текста</sys:String>
+    <sys:String x:Key="监听音频">Речь собеседника</sys:String>
+    <sys:String x:Key="原文">Оригинал</sys:String>
+    <sys:String x:Key="译文1">Перевод 1</sys:String>
+    <sys:String x:Key="译文2">Перевод 2</sys:String>
+    <sys:String x:Key="译文3">Перевод 3</sys:String>
+    <sys:String x:Key="QuickTtsOff">Выкл.</sys:String>
+    <sys:String x:Key="QuickTtsTranslation" xml:space="preserve">Перевод </sys:String>
 </ResourceDictionary>
